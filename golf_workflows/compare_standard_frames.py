@@ -220,10 +220,15 @@ def compare(user_folder: Path, standard_dir: Path | None = None,
     positions = {}
     parameter_scores = []
     frames = {}
+    from golf_workflows.impact_evidence import assess_impact
+    impact = assess_impact(swing['summary'])
     for key in POSITIONS:
         index = frame_of(swing["summary"], key)
         frame = swing["summary"].get("source_frame_indices", {}).get(key, index)
         frames[key] = frame
+        if key == 'p7' and impact['scoring_eligible'] is False:
+            positions[key] = None
+            continue
         folder = standard_path(key, standard_dir)
         user_pose = None if index is None or not 0 <= index < len(swing["poses"]) else swing["poses"][index]
         if folder is None or user_pose is None or not np.isfinite(user_pose).all():
@@ -263,14 +268,19 @@ def compare(user_folder: Path, standard_dir: Path | None = None,
         print(f"{label} frame {frame} score {None if positions[key] is None else positions[key]['score']}", flush=True)
     total = None if not parameter_scores else round(float(np.mean(parameter_scores)), 1)
     result = {
-        "pose_score": total,
+        "pose_score": None if impact['scoring_eligible'] is False else total,
+        "partial_pose_score": total if impact['scoring_eligible'] is False else None,
+        "assessment_status": 'incomplete_impact_not_captured' if impact['scoring_eligible'] is False else 'complete_legacy_or_verified',
+        "impact_assessment": impact,
         "weight": "equal",
         "frames": frames,
         "positions": positions,
     }
+    from golf_workflows.downswing_criteria import from_folder
+    result['supplementary_downswing'] = from_folder(user_folder)
     destination = output / "score.json"
     destination.write_text(json.dumps(result, indent=2), encoding="utf-8")
-    print(f"Pose score: {total}")
+    print(f"Pose score: {result['pose_score']}")
     print(f"Score: {destination}")
     return result
 

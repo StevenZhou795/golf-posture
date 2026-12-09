@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1929" viewBox="0 0 1560 1929" role="img" aria-labelledby="06_references_scoring_title 06_references_scoring_desc">
+<title id="06_references_scoring_title">Reference construction and optional posture scoring</title>
+<desc id="06_references_scoring_desc">Vertical workflow. Black arrows show summarized process order. Blue dashed callouts classify tools, evidence, metadata and outputs. Detailed dependencies are in the source audit.</desc>
+<style>text{font-family:Segoe UI,Arial,sans-serif}.card{cursor:pointer}.muted{opacity:.12}.selected .outline{stroke-width:5}.edge,.card{transition:opacity .1s}</style>
+<rect width="1560" height="1929" fill="white"/>
+<text x="780" y="59" font-size="34" text-anchor="middle" fill="#111111">Reference construction and optional posture scoring</text>
+<text x="780" y="99" font-size="22" text-anchor="middle" fill="#305575">Dataset → automated processing → evidence checks → validated outputs</text>
+<text x="780" y="136" font-size="20" text-anchor="middle" fill="#305575">Black: process order     Blue dashed boxes: tools, evidence and metadata</text>
+<g class="card" id="06_references_scoring_stage_1" data-node="stage_1"><title>Source nodes: entry, sheets, bundle</title>
+<path class="outline" d="M 580.0 246.0 A 200.0 14 0 0 1 980.0 246.0 V 332.0 A 200.0 14 0 0 1 580.0 332.0 Z" fill="white" stroke="#111111" stroke-width="3"/>
+<ellipse class="outline" cx="780" cy="246.0" rx="200.0" ry="14" fill="white" stroke="#111111" stroke-width="3"/>
+<text x="780" y="288.0" font-size="26" text-anchor="middle" fill="#111111">Reference sheets</text>
+<text x="780" y="322.0" font-size="26" text-anchor="middle" fill="#111111">and saved video bundle</text>
+</g>
+<g class="card" data-node="stage_1_note"><title>Datasets &amp; metadata</title>
+<polygon class="outline" points="1496,185 1498.09,185.091 1500.17,185.365 1502.21,185.818 1504.21,186.447 1506.14,187.249 1508,188.215 1509.77,189.34 1511.43,190.615 1512.97,192.029 1514.39,193.573 1515.66,195.234 1516.78,197 1517.75,198.857 1518.55,200.792 1519.18,202.788 1519.64,204.832 1519.91,206.908 1520,209 1520,369 1519.91,371.092 1519.64,373.168 1519.18,375.212 1518.55,377.208 1517.75,379.143 1516.78,381 1515.66,382.766 1514.39,384.427 1512.97,385.971 1511.43,387.385 1509.77,388.66 1508,389.785 1506.14,390.751 1504.21,391.553 1502.21,392.182 1500.17,392.635 1498.09,392.909 1496,393 1074,393 1071.91,392.909 1069.83,392.635 1067.79,392.182 1065.79,391.553 1063.86,390.751 1062,389.785 1060.23,388.66 1058.57,387.385 1057.03,385.971 1055.61,384.427 1054.34,382.766 1053.22,381 1052.25,379.143 1051.45,377.208 1050.82,375.212 1050.36,373.168 1050.09,371.092 1050,369 1050,209 1050.09,206.908 1050.36,204.832 1050.82,202.788 1051.45,200.792 1052.25,198.857 1053.22,197 1054.34,195.234 1055.61,193.573 1057.03,192.029 1058.57,190.615 1060.23,189.34 1062,188.215 1063.86,187.249 1065.79,186.447 1067.79,185.818 1069.83,185.365 1071.91,185.091 1074,185" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="216.0" font-size="22" text-anchor="start" fill="#305575">Datasets &amp; metadata</text>
+<text x="1072" y="245.0" font-size="22" text-anchor="start" fill="#111111">• One reference JPG sheet for each P1–P10</text>
+<text x="1072" y="274.0" font-size="22" text-anchor="start" fill="#111111">• Saved identified_frames.npz + matching</text>
+<text x="1072" y="303.0" font-size="22" text-anchor="start" fill="#111111">  JSON</text>
+<text x="1072" y="332.0" font-size="22" text-anchor="start" fill="#111111">• Reference / score are separate</text>
+<text x="1072" y="361.0" font-size="22" text-anchor="start" fill="#111111">  commands</text>
+</g>
+<g class="edge" data-from="stage_1_note" data-to="stage_1"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,289 980,289" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="994.192,281.612 980,289 994.192,296.388" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_1" data-to="stage_2"><title>Summarized process order</title>
+<polyline class="outline" points="780,346 780,471.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,457.308 780,471.5 787.388,457.308" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="06_references_scoring_stage_2" data-node="stage_2"><title>Source nodes: panels, still, align, overlay</title>
+<polygon class="outline" points="580,471.5 980,471.5 980,585.5 580,585.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="520.5" font-size="26" text-anchor="middle" fill="#111111">Automated</text>
+<text x="780" y="554.5" font-size="26" text-anchor="middle" fill="#111111">reference construction</text>
+</g>
+<g class="card" data-node="stage_2_note"><title>Code, models &amp; tools</title>
+<polygon class="outline" points="486,439 488.092,439.091 490.168,439.365 492.212,439.818 494.208,440.447 496.143,441.249 498,442.215 499.766,443.34 501.427,444.615 502.971,446.029 504.385,447.573 505.66,449.234 506.785,451 507.751,452.857 508.553,454.792 509.182,456.788 509.635,458.832 509.909,460.908 510,463 510,594 509.909,596.092 509.635,598.168 509.182,600.212 508.553,602.208 507.751,604.143 506.785,606 505.66,607.766 504.385,609.427 502.971,610.971 501.427,612.385 499.766,613.66 498,614.785 496.143,615.751 494.208,616.553 492.212,617.182 490.168,617.635 488.092,617.909 486,618 64,618 61.9083,617.909 59.8324,617.635 57.7883,617.182 55.7915,616.553 53.8572,615.751 52,614.785 50.2342,613.66 48.5731,612.385 47.0294,610.971 45.6149,609.427 44.3404,607.766 43.2154,606 42.2486,604.143 41.4474,602.208 40.8178,600.212 40.3646,598.168 40.0913,596.092 40,594 40,463 40.0913,460.908 40.3646,458.832 40.8178,456.788 41.4474,454.792 42.2486,452.857 43.2154,451 44.3404,449.234 45.6149,447.573 47.0294,446.029 48.5731,444.615 50.2342,443.34 52,442.215 53.8572,441.249 55.7915,440.447 57.7883,439.818 59.8324,439.365 61.9083,439.091 64,439" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="62" y="470.0" font-size="22" text-anchor="start" fill="#305575">Code, models &amp; tools</text>
+<text x="62" y="499.0" font-size="22" text-anchor="start" fill="#111111">• Crop panels and infer view-specific poses</text>
+<text x="62" y="528.0" font-size="22" text-anchor="start" fill="#111111">• MixSTE2 still lifting; align whole-body</text>
+<text x="62" y="557.0" font-size="22" text-anchor="start" fill="#111111">  views</text>
+<text x="62" y="586.0" font-size="22" text-anchor="start" fill="#111111">• Club overlay is a visualization branch</text>
+</g>
+<g class="edge" data-from="stage_2_note" data-to="stage_2"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="510,528.5 580,528.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="565.808,535.888 580,528.5 565.808,521.112" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_2" data-to="stage_3"><title>Summarized process order</title>
+<polyline class="outline" points="780,585.5 780,696.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,682.308 780,696.5 787.388,682.308" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="06_references_scoring_stage_3" data-node="stage_3"><title>Source nodes: reference</title>
+<polygon class="outline" points="600,696.5 980,696.5 960,810.5 580,810.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="745.5" font-size="26" text-anchor="middle" fill="#111111">Preliminary</text>
+<text x="780" y="779.5" font-size="26" text-anchor="middle" fill="#111111">reference poses</text>
+</g>
+<g class="card" data-node="stage_3_note"><title>Intermediate results &amp; metadata</title>
+<polygon class="outline" points="1496,664 1498.09,664.091 1500.17,664.365 1502.21,664.818 1504.21,665.447 1506.14,666.249 1508,667.215 1509.77,668.34 1511.43,669.615 1512.97,671.029 1514.39,672.573 1515.66,674.234 1516.78,676 1517.75,677.857 1518.55,679.792 1519.18,681.788 1519.64,683.832 1519.91,685.908 1520,688 1520,819 1519.91,821.092 1519.64,823.168 1519.18,825.212 1518.55,827.208 1517.75,829.143 1516.78,831 1515.66,832.766 1514.39,834.427 1512.97,835.971 1511.43,837.385 1509.77,838.66 1508,839.785 1506.14,840.751 1504.21,841.553 1502.21,842.182 1500.17,842.635 1498.09,842.909 1496,843 1074,843 1071.91,842.909 1069.83,842.635 1067.79,842.182 1065.79,841.553 1063.86,840.751 1062,839.785 1060.23,838.66 1058.57,837.385 1057.03,835.971 1055.61,834.427 1054.34,832.766 1053.22,831 1052.25,829.143 1051.45,827.208 1050.82,825.212 1050.36,823.168 1050.09,821.092 1050,819 1050,688 1050.09,685.908 1050.36,683.832 1050.82,681.788 1051.45,679.792 1052.25,677.857 1053.22,676 1054.34,674.234 1055.61,672.573 1057.03,671.029 1058.57,669.615 1060.23,668.34 1062,667.215 1063.86,666.249 1065.79,665.447 1067.79,664.818 1069.83,664.365 1071.91,664.091 1074,664" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="695.0" font-size="22" text-anchor="start" fill="#305575">Intermediate results &amp; metadata</text>
+<text x="1072" y="724.0" font-size="22" text-anchor="start" fill="#111111">• joints.npz stores numerical reference_3d</text>
+<text x="1072" y="753.0" font-size="22" text-anchor="start" fill="#111111">• Reference and overlay JPGs show</text>
+<text x="1072" y="782.0" font-size="22" text-anchor="start" fill="#111111">  visualizations</text>
+<text x="1072" y="811.0" font-size="22" text-anchor="start" fill="#111111">• Reference poses are not independent GT</text>
+</g>
+<g class="edge" data-from="stage_3_note" data-to="stage_3"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,753.5 970,753.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="984.192,746.112 970,753.5 984.192,760.888" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_3" data-to="stage_4"><title>Summarized process order</title>
+<polyline class="outline" points="780,810.5 780,889" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,874.808 780,889 787.388,874.808" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="06_references_scoring_stage_4" data-node="stage_4"><title>Source nodes: validate_ref, validate_video, impact</title>
+<polygon class="outline" points="780,889 980,981 780,1073 580,981" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="973.0" font-size="26" text-anchor="middle" fill="#111111">Reference and</text>
+<text x="780" y="1007.0" font-size="26" text-anchor="middle" fill="#111111">video validation</text>
+</g>
+<g class="card" data-node="stage_4_note"><title>Validation &amp; evidence checks</title>
+<polygon class="outline" points="486,891.5 488.092,891.591 490.168,891.865 492.212,892.318 494.208,892.947 496.143,893.749 498,894.715 499.766,895.84 501.427,897.115 502.971,898.529 504.385,900.073 505.66,901.734 506.785,903.5 507.751,905.357 508.553,907.292 509.182,909.288 509.635,911.332 509.909,913.408 510,915.5 510,1046.5 509.909,1048.59 509.635,1050.67 509.182,1052.71 508.553,1054.71 507.751,1056.64 506.785,1058.5 505.66,1060.27 504.385,1061.93 502.971,1063.47 501.427,1064.89 499.766,1066.16 498,1067.28 496.143,1068.25 494.208,1069.05 492.212,1069.68 490.168,1070.14 488.092,1070.41 486,1070.5 64,1070.5 61.9083,1070.41 59.8324,1070.14 57.7883,1069.68 55.7915,1069.05 53.8572,1068.25 52,1067.28 50.2342,1066.16 48.5731,1064.89 47.0294,1063.47 45.6149,1061.93 44.3404,1060.27 43.2154,1058.5 42.2486,1056.64 41.4474,1054.71 40.8178,1052.71 40.3646,1050.67 40.0913,1048.59 40,1046.5 40,915.5 40.0913,913.408 40.3646,911.332 40.8178,909.288 41.4474,907.292 42.2486,905.357 43.2154,903.5 44.3404,901.734 45.6149,900.073 47.0294,898.529 48.5731,897.115 50.2342,895.84 52,894.715 53.8572,893.749 55.7915,892.947 57.7883,892.318 59.8324,891.865 61.9083,891.591 64,891.5" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="62" y="922.5" font-size="22" text-anchor="start" fill="#305575">Validation &amp; evidence checks</text>
+<text x="62" y="951.5" font-size="22" text-anchor="start" fill="#111111">• Validate ten finite references and images</text>
+<text x="62" y="980.5" font-size="22" text-anchor="start" fill="#111111">• Validate saved video poses and matching</text>
+<text x="62" y="1009.5" font-size="22" text-anchor="start" fill="#111111">  indices</text>
+<text x="62" y="1038.5" font-size="22" text-anchor="start" fill="#111111">• Assess P7 eligibility; skip if ineligible</text>
+</g>
+<g class="edge" data-from="stage_4_note" data-to="stage_4"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="510,981 580,981" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="565.808,988.388 580,981 565.808,973.612" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_4" data-to="stage_5"><title>Summarized process order</title>
+<polyline class="outline" points="780,1073 780,1166" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,1151.81 780,1166 787.388,1151.81" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="06_references_scoring_stage_5" data-node="stage_5"><title>Source nodes: match, normalize</title>
+<polygon class="outline" points="600,1166 980,1166 960,1280 580,1280" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="1215.0" font-size="26" text-anchor="middle" fill="#111111">Matched</text>
+<text x="780" y="1249.0" font-size="26" text-anchor="middle" fill="#111111">P1–P10 pose pairs</text>
+</g>
+<g class="card" data-node="stage_5_note"><title>Prepared comparison data</title>
+<polygon class="outline" points="1496,1119 1498.09,1119.09 1500.17,1119.36 1502.21,1119.82 1504.21,1120.45 1506.14,1121.25 1508,1122.22 1509.77,1123.34 1511.43,1124.61 1512.97,1126.03 1514.39,1127.57 1515.66,1129.23 1516.78,1131 1517.75,1132.86 1518.55,1134.79 1519.18,1136.79 1519.64,1138.83 1519.91,1140.91 1520,1143 1520,1303 1519.91,1305.09 1519.64,1307.17 1519.18,1309.21 1518.55,1311.21 1517.75,1313.14 1516.78,1315 1515.66,1316.77 1514.39,1318.43 1512.97,1319.97 1511.43,1321.39 1509.77,1322.66 1508,1323.78 1506.14,1324.75 1504.21,1325.55 1502.21,1326.18 1500.17,1326.64 1498.09,1326.91 1496,1327 1074,1327 1071.91,1326.91 1069.83,1326.64 1067.79,1326.18 1065.79,1325.55 1063.86,1324.75 1062,1323.78 1060.23,1322.66 1058.57,1321.39 1057.03,1319.97 1055.61,1318.43 1054.34,1316.77 1053.22,1315 1052.25,1313.14 1051.45,1311.21 1050.82,1309.21 1050.36,1307.17 1050.09,1305.09 1050,1303 1050,1143 1050.09,1140.91 1050.36,1138.83 1050.82,1136.79 1051.45,1134.79 1052.25,1132.86 1053.22,1131 1054.34,1129.23 1055.61,1127.57 1057.03,1126.03 1058.57,1124.61 1060.23,1123.34 1062,1122.22 1063.86,1121.25 1065.79,1120.45 1067.79,1119.82 1069.83,1119.36 1071.91,1119.09 1074,1119" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="1150.0" font-size="22" text-anchor="start" fill="#305575">Prepared comparison data</text>
+<text x="1072" y="1179.0" font-size="22" text-anchor="start" fill="#111111">• Pair each video stage with its reference</text>
+<text x="1072" y="1208.0" font-size="22" text-anchor="start" fill="#111111">  stage</text>
+<text x="1072" y="1237.0" font-size="22" text-anchor="start" fill="#111111">• Normalize poses and lead-side handling</text>
+<text x="1072" y="1266.0" font-size="22" text-anchor="start" fill="#111111">• Yaw alignment for comparison</text>
+<text x="1072" y="1295.0" font-size="22" text-anchor="start" fill="#111111">  visualization</text>
+</g>
+<g class="edge" data-from="stage_5_note" data-to="stage_5"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,1223 970,1223" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="984.192,1215.61 970,1223 984.192,1230.39" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_5" data-to="stage_6"><title>Summarized process order</title>
+<polyline class="outline" points="780,1280 780,1399.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,1385.31 780,1399.5 787.388,1385.31" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="06_references_scoring_stage_6" data-node="stage_6"><title>Source nodes: angles, partial</title>
+<polygon class="outline" points="780,1399.5 980,1491.5 780,1583.5 580,1491.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="1483.5" font-size="26" text-anchor="middle" fill="#111111">Posture evaluation</text>
+<text x="780" y="1517.5" font-size="26" text-anchor="middle" fill="#111111">and analysis</text>
+</g>
+<g class="card" data-node="stage_6_note"><title>Methods &amp; interpretation</title>
+<polygon class="outline" points="486,1373 488.092,1373.09 490.168,1373.36 492.212,1373.82 494.208,1374.45 496.143,1375.25 498,1376.22 499.766,1377.34 501.427,1378.61 502.971,1380.03 504.385,1381.57 505.66,1383.23 506.785,1385 507.751,1386.86 508.553,1388.79 509.182,1390.79 509.635,1392.83 509.909,1394.91 510,1397 510,1586 509.909,1588.09 509.635,1590.17 509.182,1592.21 508.553,1594.21 507.751,1596.14 506.785,1598 505.66,1599.77 504.385,1601.43 502.971,1602.97 501.427,1604.39 499.766,1605.66 498,1606.78 496.143,1607.75 494.208,1608.55 492.212,1609.18 490.168,1609.64 488.092,1609.91 486,1610 64,1610 61.9083,1609.91 59.8324,1609.64 57.7883,1609.18 55.7915,1608.55 53.8572,1607.75 52,1606.78 50.2342,1605.66 48.5731,1604.39 47.0294,1602.97 45.6149,1601.43 44.3404,1599.77 43.2154,1598 42.2486,1596.14 41.4474,1594.21 40.8178,1592.21 40.3646,1590.17 40.0913,1588.09 40,1586 40,1397 40.0913,1394.91 40.3646,1392.83 40.8178,1390.79 41.4474,1388.79 42.2486,1386.86 43.2154,1385 44.3404,1383.23 45.6149,1381.57 47.0294,1380.03 48.5731,1378.61 50.2342,1377.34 52,1376.22 53.8572,1375.25 55.7915,1374.45 57.7883,1373.82 59.8324,1373.36 61.9083,1373.09 64,1373" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="62" y="1404.0" font-size="22" text-anchor="start" fill="#305575">Methods &amp; interpretation</text>
+<text x="62" y="1433.0" font-size="22" text-anchor="start" fill="#111111">• 14 angle features and available-feature</text>
+<text x="62" y="1462.0" font-size="22" text-anchor="start" fill="#111111">  means</text>
+<text x="62" y="1491.0" font-size="22" text-anchor="start" fill="#111111">• Report complete or partial posture</text>
+<text x="62" y="1520.0" font-size="22" text-anchor="start" fill="#111111">  similarity</text>
+<text x="62" y="1549.0" font-size="22" text-anchor="start" fill="#111111">• No calibrated accuracy or pass/fail</text>
+<text x="62" y="1578.0" font-size="22" text-anchor="start" fill="#111111">  threshold</text>
+</g>
+<g class="edge" data-from="stage_6_note" data-to="stage_6"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="510,1491.5 580,1491.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="565.808,1498.89 580,1491.5 565.808,1484.11" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_6" data-to="stage_7"><title>Summarized process order</title>
+<polyline class="outline" points="780,1583.5 780,1701.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,1687.31 780,1701.5 787.388,1687.31" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="06_references_scoring_stage_7" data-node="stage_7"><title>Source nodes: save</title>
+<polygon class="outline" points="600,1701.5 980,1701.5 960,1789.5 580,1789.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="1754.5" font-size="26" text-anchor="middle" fill="#111111">Final score outputs</text>
+</g>
+<g class="card" data-node="stage_7_note"><title>Files, metadata &amp; provenance</title>
+<polygon class="outline" points="1496,1656 1498.09,1656.09 1500.17,1656.36 1502.21,1656.82 1504.21,1657.45 1506.14,1658.25 1508,1659.22 1509.77,1660.34 1511.43,1661.61 1512.97,1663.03 1514.39,1664.57 1515.66,1666.23 1516.78,1668 1517.75,1669.86 1518.55,1671.79 1519.18,1673.79 1519.64,1675.83 1519.91,1677.91 1520,1680 1520,1811 1519.91,1813.09 1519.64,1815.17 1519.18,1817.21 1518.55,1819.21 1517.75,1821.14 1516.78,1823 1515.66,1824.77 1514.39,1826.43 1512.97,1827.97 1511.43,1829.39 1509.77,1830.66 1508,1831.78 1506.14,1832.75 1504.21,1833.55 1502.21,1834.18 1500.17,1834.64 1498.09,1834.91 1496,1835 1074,1835 1071.91,1834.91 1069.83,1834.64 1067.79,1834.18 1065.79,1833.55 1063.86,1832.75 1062,1831.78 1060.23,1830.66 1058.57,1829.39 1057.03,1827.97 1055.61,1826.43 1054.34,1824.77 1053.22,1823 1052.25,1821.14 1051.45,1819.21 1050.82,1817.21 1050.36,1815.17 1050.09,1813.09 1050,1811 1050,1680 1050.09,1677.91 1050.36,1675.83 1050.82,1673.79 1051.45,1671.79 1052.25,1669.86 1053.22,1668 1054.34,1666.23 1055.61,1664.57 1057.03,1663.03 1058.57,1661.61 1060.23,1660.34 1062,1659.22 1063.86,1658.25 1065.79,1657.45 1067.79,1656.82 1069.83,1656.36 1071.91,1656.09 1074,1656" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="1687.0" font-size="22" text-anchor="start" fill="#305575">Files, metadata &amp; provenance</text>
+<text x="1072" y="1716.0" font-size="22" text-anchor="start" fill="#111111">• score.json and per-position comparison</text>
+<text x="1072" y="1745.0" font-size="22" text-anchor="start" fill="#111111">  JPGs</text>
+<text x="1072" y="1774.0" font-size="22" text-anchor="start" fill="#111111">• Feature scores, coverage and impact state</text>
+<text x="1072" y="1803.0" font-size="22" text-anchor="start" fill="#111111">• workflow.json and latest-score manifest</text>
+</g>
+<g class="edge" data-from="stage_7_note" data-to="stage_7"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,1745.5 970,1745.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="984.192,1738.11 970,1745.5 984.192,1752.89" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="780" y="1900" font-size="20" text-anchor="middle" fill="#305575">Stage summaries • Detailed calls, optional paths and source links: README.md / source_audit.json</text>
+</svg>

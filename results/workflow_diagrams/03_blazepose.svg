@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="2362" viewBox="0 0 1560 2362" role="img" aria-labelledby="03_blazepose_title 03_blazepose_desc">
+<title id="03_blazepose_title">BlazePose GHUM workflow: calls and data flow</title>
+<desc id="03_blazepose_desc">Vertical workflow. Black arrows show summarized process order. Blue dashed callouts classify tools, evidence, metadata and outputs. Detailed dependencies are in the source audit.</desc>
+<style>text{font-family:Segoe UI,Arial,sans-serif}.card{cursor:pointer}.muted{opacity:.12}.selected .outline{stroke-width:5}.edge,.card{transition:opacity .1s}</style>
+<rect width="1560" height="2362" fill="white"/>
+<text x="780" y="59" font-size="34" text-anchor="middle" fill="#111111">BlazePose GHUM workflow</text>
+<text x="780" y="99" font-size="22" text-anchor="middle" fill="#305575">Dataset → automated processing → evidence checks → validated outputs</text>
+<text x="780" y="136" font-size="20" text-anchor="middle" fill="#305575">Black: process order     Blue dashed boxes: tools, evidence and metadata</text>
+<g class="card" id="03_blazepose_stage_1" data-node="stage_1"><title>Source nodes: source</title>
+<path class="outline" d="M 580.0 273.5 A 200.0 14 0 0 1 980.0 273.5 V 333.5 A 200.0 14 0 0 1 580.0 333.5 Z" fill="white" stroke="#111111" stroke-width="3"/>
+<ellipse class="outline" cx="780" cy="273.5" rx="200.0" ry="14" fill="white" stroke="#111111" stroke-width="3"/>
+<text x="780" y="319.5" font-size="26" text-anchor="middle" fill="#111111">Source video</text>
+</g>
+<g class="card" data-node="stage_1_note"><title>Dataset &amp; input metadata</title>
+<polygon class="outline" points="1496,185 1498.09,185.091 1500.17,185.365 1502.21,185.818 1504.21,186.447 1506.14,187.249 1508,188.215 1509.77,189.34 1511.43,190.615 1512.97,192.029 1514.39,193.573 1515.66,195.234 1516.78,197 1517.75,198.857 1518.55,200.792 1519.18,202.788 1519.64,204.832 1519.91,206.908 1520,209 1520,398 1519.91,400.092 1519.64,402.168 1519.18,404.212 1518.55,406.208 1517.75,408.143 1516.78,410 1515.66,411.766 1514.39,413.427 1512.97,414.971 1511.43,416.385 1509.77,417.66 1508,418.785 1506.14,419.751 1504.21,420.553 1502.21,421.182 1500.17,421.635 1498.09,421.909 1496,422 1074,422 1071.91,421.909 1069.83,421.635 1067.79,421.182 1065.79,420.553 1063.86,419.751 1062,418.785 1060.23,417.66 1058.57,416.385 1057.03,414.971 1055.61,413.427 1054.34,411.766 1053.22,410 1052.25,408.143 1051.45,406.208 1050.82,404.212 1050.36,402.168 1050.09,400.092 1050,398 1050,209 1050.09,206.908 1050.36,204.832 1050.82,202.788 1051.45,200.792 1052.25,198.857 1053.22,197 1054.34,195.234 1055.61,193.573 1057.03,192.029 1058.57,190.615 1060.23,189.34 1062,188.215 1063.86,187.249 1065.79,186.447 1067.79,185.818 1069.83,185.365 1071.91,185.091 1074,185" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="216.0" font-size="22" text-anchor="start" fill="#305575">Dataset &amp; input metadata</text>
+<text x="1072" y="245.0" font-size="22" text-anchor="start" fill="#111111">• Decoded frames, source index and image</text>
+<text x="1072" y="274.0" font-size="22" text-anchor="start" fill="#111111">  size</text>
+<text x="1072" y="303.0" font-size="22" text-anchor="start" fill="#111111">• Monotonic timestamps; nominal FPS</text>
+<text x="1072" y="332.0" font-size="22" text-anchor="start" fill="#111111">  retained</text>
+<text x="1072" y="361.0" font-size="22" text-anchor="start" fill="#111111">• Optional golfer box; heavy model by</text>
+<text x="1072" y="390.0" font-size="22" text-anchor="start" fill="#111111">  default</text>
+</g>
+<g class="edge" data-from="stage_1_note" data-to="stage_1"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,303.5 980,303.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="994.192,296.112 980,303.5 994.192,310.888" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_1" data-to="stage_2"><title>Summarized process order</title>
+<polyline class="outline" points="780,347.5 780,529.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,515.308 780,529.5 787.388,515.308" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="03_blazepose_stage_2" data-node="stage_2"><title>Source nodes: entry, pass1, choose, roi, pass2, merge, miss, skip</title>
+<polygon class="outline" points="580,529.5 980,529.5 980,643.5 580,643.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="578.5" font-size="26" text-anchor="middle" fill="#111111">Automated</text>
+<text x="780" y="612.5" font-size="26" text-anchor="middle" fill="#111111">body inference</text>
+</g>
+<g class="card" data-node="stage_2_note"><title>Code, models &amp; tools</title>
+<polygon class="outline" points="486,468 488.092,468.091 490.168,468.365 492.212,468.818 494.208,469.447 496.143,470.249 498,471.215 499.766,472.34 501.427,473.615 502.971,475.029 504.385,476.573 505.66,478.234 506.785,480 507.751,481.857 508.553,483.792 509.182,485.788 509.635,487.832 509.909,489.908 510,492 510,681 509.909,683.092 509.635,685.168 509.182,687.212 508.553,689.208 507.751,691.143 506.785,693 505.66,694.766 504.385,696.427 502.971,697.971 501.427,699.385 499.766,700.66 498,701.785 496.143,702.751 494.208,703.553 492.212,704.182 490.168,704.635 488.092,704.909 486,705 64,705 61.9083,704.909 59.8324,704.635 57.7883,704.182 55.7915,703.553 53.8572,702.751 52,701.785 50.2342,700.66 48.5731,699.385 47.0294,697.971 45.6149,696.427 44.3404,694.766 43.2154,693 42.2486,691.143 41.4474,689.208 40.8178,687.212 40.3646,685.168 40.0913,683.092 40,681 40,492 40.0913,489.908 40.3646,487.832 40.8178,485.788 41.4474,483.792 42.2486,481.857 43.2154,480 44.3404,478.234 45.6149,476.573 47.0294,475.029 48.5731,473.615 50.2342,472.34 52,471.215 53.8572,470.249 55.7915,469.447 57.7883,468.818 59.8324,468.365 61.9083,468.091 64,468" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="62" y="499.0" font-size="22" text-anchor="start" fill="#305575">Code, models &amp; tools</text>
+<text x="62" y="528.0" font-size="22" text-anchor="start" fill="#111111">• MediaPipe PoseLandmarker VIDEO mode</text>
+<text x="62" y="557.0" font-size="22" text-anchor="start" fill="#111111">• Candidate selection and golfer continuity</text>
+<text x="62" y="586.0" font-size="22" text-anchor="start" fill="#111111">• Full-frame pass + optional enlarged ROI</text>
+<text x="62" y="615.0" font-size="22" text-anchor="start" fill="#111111">  pass</text>
+<text x="62" y="644.0" font-size="22" text-anchor="start" fill="#111111">• Native GHUM world coordinates; no 3D</text>
+<text x="62" y="673.0" font-size="22" text-anchor="start" fill="#111111">  lifter</text>
+</g>
+<g class="edge" data-from="stage_2_note" data-to="stage_2"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="510,586.5 580,586.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="565.808,593.888 580,586.5 565.808,579.112" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_2" data-to="stage_3"><title>Summarized process order</title>
+<polyline class="outline" points="780,643.5 780,798" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,783.808 780,798 787.388,783.808" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="03_blazepose_stage_3" data-node="stage_3"><title>Source nodes: raw</title>
+<polygon class="outline" points="600,798 980,798 960,912 580,912" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="847.0" font-size="26" text-anchor="middle" fill="#111111">Preliminary</text>
+<text x="780" y="881.0" font-size="26" text-anchor="middle" fill="#111111">body trajectories</text>
+</g>
+<g class="card" data-node="stage_3_note"><title>Intermediate results &amp; metadata</title>
+<polygon class="outline" points="1496,751 1498.09,751.091 1500.17,751.365 1502.21,751.818 1504.21,752.447 1506.14,753.249 1508,754.215 1509.77,755.34 1511.43,756.615 1512.97,758.029 1514.39,759.573 1515.66,761.234 1516.78,763 1517.75,764.857 1518.55,766.792 1519.18,768.788 1519.64,770.832 1519.91,772.908 1520,775 1520,935 1519.91,937.092 1519.64,939.168 1519.18,941.212 1518.55,943.208 1517.75,945.143 1516.78,947 1515.66,948.766 1514.39,950.427 1512.97,951.971 1511.43,953.385 1509.77,954.66 1508,955.785 1506.14,956.751 1504.21,957.553 1502.21,958.182 1500.17,958.635 1498.09,958.909 1496,959 1074,959 1071.91,958.909 1069.83,958.635 1067.79,958.182 1065.79,957.553 1063.86,956.751 1062,955.785 1060.23,954.66 1058.57,953.385 1057.03,951.971 1055.61,950.427 1054.34,948.766 1053.22,947 1052.25,945.143 1051.45,943.208 1050.82,941.212 1050.36,939.168 1050.09,937.092 1050,935 1050,775 1050.09,772.908 1050.36,770.832 1050.82,768.788 1051.45,766.792 1052.25,764.857 1053.22,763 1054.34,761.234 1055.61,759.573 1057.03,758.029 1058.57,756.615 1060.23,755.34 1062,754.215 1063.86,753.249 1065.79,752.447 1067.79,751.818 1069.83,751.365 1071.91,751.091 1074,751" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="782.0" font-size="22" text-anchor="start" fill="#305575">Intermediate results &amp; metadata</text>
+<text x="1072" y="811.0" font-size="22" text-anchor="start" fill="#111111">• 33 native landmarks → subset of 23</text>
+<text x="1072" y="840.0" font-size="22" text-anchor="start" fill="#111111">• Image / world tracks, visibility and</text>
+<text x="1072" y="869.0" font-size="22" text-anchor="start" fill="#111111">  presence</text>
+<text x="1072" y="898.0" font-size="22" text-anchor="start" fill="#111111">• Found flags, candidate counts and crop</text>
+<text x="1072" y="927.0" font-size="22" text-anchor="start" fill="#111111">  source</text>
+</g>
+<g class="edge" data-from="stage_3_note" data-to="stage_3"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,855 970,855" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="984.192,847.612 970,855 984.192,862.388" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_3" data-to="stage_4"><title>Summarized process order</title>
+<polyline class="outline" points="780,912 780,1079.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,1065.31 780,1079.5 787.388,1065.31" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="03_blazepose_stage_4" data-node="stage_4"><title>Source nodes: 2d, 3d</title>
+<polygon class="outline" points="580,1079.5 980,1079.5 980,1167.5 580,1167.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="1132.5" font-size="26" text-anchor="middle" fill="#111111">Trajectory cleaning</text>
+</g>
+<g class="card" data-node="stage_4_note"><title>Processing methods</title>
+<polygon class="outline" points="486,1005 488.092,1005.09 490.168,1005.36 492.212,1005.82 494.208,1006.45 496.143,1007.25 498,1008.22 499.766,1009.34 501.427,1010.61 502.971,1012.03 504.385,1013.57 505.66,1015.23 506.785,1017 507.751,1018.86 508.553,1020.79 509.182,1022.79 509.635,1024.83 509.909,1026.91 510,1029 510,1218 509.909,1220.09 509.635,1222.17 509.182,1224.21 508.553,1226.21 507.751,1228.14 506.785,1230 505.66,1231.77 504.385,1233.43 502.971,1234.97 501.427,1236.39 499.766,1237.66 498,1238.78 496.143,1239.75 494.208,1240.55 492.212,1241.18 490.168,1241.64 488.092,1241.91 486,1242 64,1242 61.9083,1241.91 59.8324,1241.64 57.7883,1241.18 55.7915,1240.55 53.8572,1239.75 52,1238.78 50.2342,1237.66 48.5731,1236.39 47.0294,1234.97 45.6149,1233.43 44.3404,1231.77 43.2154,1230 42.2486,1228.14 41.4474,1226.21 40.8178,1224.21 40.3646,1222.17 40.0913,1220.09 40,1218 40,1029 40.0913,1026.91 40.3646,1024.83 40.8178,1022.79 41.4474,1020.79 42.2486,1018.86 43.2154,1017 44.3404,1015.23 45.6149,1013.57 47.0294,1012.03 48.5731,1010.61 50.2342,1009.34 52,1008.22 53.8572,1007.25 55.7915,1006.45 57.7883,1005.82 59.8324,1005.36 61.9083,1005.09 64,1005" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="62" y="1036.0" font-size="22" text-anchor="start" fill="#305575">Processing methods</text>
+<text x="62" y="1065.0" font-size="22" text-anchor="start" fill="#111111">• Presence gate; short-gap filling;</text>
+<text x="62" y="1094.0" font-size="22" text-anchor="start" fill="#111111">  smoothing</text>
+<text x="62" y="1123.0" font-size="22" text-anchor="start" fill="#111111">• 3D bone normalization; hip-centred</text>
+<text x="62" y="1152.0" font-size="22" text-anchor="start" fill="#111111">  metres</text>
+<text x="62" y="1181.0" font-size="22" text-anchor="start" fill="#111111">• Preserve observed and filled data</text>
+<text x="62" y="1210.0" font-size="22" text-anchor="start" fill="#111111">  separately</text>
+</g>
+<g class="edge" data-from="stage_4_note" data-to="stage_4"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="510,1123.5 580,1123.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="565.808,1130.89 580,1123.5 565.808,1116.11" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_4" data-to="stage_5"><title>Summarized process order</title>
+<polyline class="outline" points="780,1167.5 780,1288" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,1273.81 780,1288 787.388,1273.81" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="03_blazepose_stage_5" data-node="stage_5"><title>Source nodes: signals, p7, arm, finish, fail</title>
+<polygon class="outline" points="780,1288 980,1380 780,1472 580,1380" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="1372.0" font-size="26" text-anchor="middle" fill="#111111">Swing coverage</text>
+<text x="780" y="1406.0" font-size="26" text-anchor="middle" fill="#111111">and P1–P10 selection</text>
+</g>
+<g class="card" data-node="stage_5_note"><title>Selection rules &amp; evidence limits</title>
+<polygon class="outline" points="1496,1290.5 1498.09,1290.59 1500.17,1290.86 1502.21,1291.32 1504.21,1291.95 1506.14,1292.75 1508,1293.72 1509.77,1294.84 1511.43,1296.11 1512.97,1297.53 1514.39,1299.07 1515.66,1300.73 1516.78,1302.5 1517.75,1304.36 1518.55,1306.29 1519.18,1308.29 1519.64,1310.33 1519.91,1312.41 1520,1314.5 1520,1445.5 1519.91,1447.59 1519.64,1449.67 1519.18,1451.71 1518.55,1453.71 1517.75,1455.64 1516.78,1457.5 1515.66,1459.27 1514.39,1460.93 1512.97,1462.47 1511.43,1463.89 1509.77,1465.16 1508,1466.28 1506.14,1467.25 1504.21,1468.05 1502.21,1468.68 1500.17,1469.14 1498.09,1469.41 1496,1469.5 1074,1469.5 1071.91,1469.41 1069.83,1469.14 1067.79,1468.68 1065.79,1468.05 1063.86,1467.25 1062,1466.28 1060.23,1465.16 1058.57,1463.89 1057.03,1462.47 1055.61,1460.93 1054.34,1459.27 1053.22,1457.5 1052.25,1455.64 1051.45,1453.71 1050.82,1451.71 1050.36,1449.67 1050.09,1447.59 1050,1445.5 1050,1314.5 1050.09,1312.41 1050.36,1310.33 1050.82,1308.29 1051.45,1306.29 1052.25,1304.36 1053.22,1302.5 1054.34,1300.73 1055.61,1299.07 1057.03,1297.53 1058.57,1296.11 1060.23,1294.84 1062,1293.72 1063.86,1292.75 1065.79,1291.95 1067.79,1291.32 1069.83,1290.86 1071.91,1290.59 1074,1290.5" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="1321.5" font-size="22" text-anchor="start" fill="#305575">Selection rules &amp; evidence limits</text>
+<text x="1072" y="1350.5" font-size="22" text-anchor="start" fill="#111111">• Hands, arm elevation and ordered events</text>
+<text x="1072" y="1379.5" font-size="22" text-anchor="start" fill="#111111">• P7 is a lowest-hands proxy after the top</text>
+<text x="1072" y="1408.5" font-size="22" text-anchor="start" fill="#111111">• P2 / P6 / P8 use arm-based proxies</text>
+<text x="1072" y="1437.5" font-size="22" text-anchor="start" fill="#111111">• Coverage failure keeps an error summary</text>
+</g>
+<g class="edge" data-from="stage_5_note" data-to="stage_5"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,1380 980,1380" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="994.192,1372.61 980,1380 994.192,1387.39" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_5" data-to="stage_6"><title>Summarized process order</title>
+<polyline class="outline" points="780,1472 780,1579.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,1565.31 780,1579.5 787.388,1565.31" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="03_blazepose_stage_6" data-node="stage_6"><title>Source nodes: save, render, summary</title>
+<polygon class="outline" points="600,1579.5 980,1579.5 960,1693.5 580,1693.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="1628.5" font-size="26" text-anchor="middle" fill="#111111">Saved trajectories</text>
+<text x="780" y="1662.5" font-size="26" text-anchor="middle" fill="#111111">and visualizations</text>
+</g>
+<g class="card" data-node="stage_6_note"><title>Results &amp; provenance</title>
+<polygon class="outline" points="486,1518 488.092,1518.09 490.168,1518.36 492.212,1518.82 494.208,1519.45 496.143,1520.25 498,1521.22 499.766,1522.34 501.427,1523.61 502.971,1525.03 504.385,1526.57 505.66,1528.23 506.785,1530 507.751,1531.86 508.553,1533.79 509.182,1535.79 509.635,1537.83 509.909,1539.91 510,1542 510,1731 509.909,1733.09 509.635,1735.17 509.182,1737.21 508.553,1739.21 507.751,1741.14 506.785,1743 505.66,1744.77 504.385,1746.43 502.971,1747.97 501.427,1749.39 499.766,1750.66 498,1751.78 496.143,1752.75 494.208,1753.55 492.212,1754.18 490.168,1754.64 488.092,1754.91 486,1755 64,1755 61.9083,1754.91 59.8324,1754.64 57.7883,1754.18 55.7915,1753.55 53.8572,1752.75 52,1751.78 50.2342,1750.66 48.5731,1749.39 47.0294,1747.97 45.6149,1746.43 44.3404,1744.77 43.2154,1743 42.2486,1741.14 41.4474,1739.21 40.8178,1737.21 40.3646,1735.17 40.0913,1733.09 40,1731 40,1542 40.0913,1539.91 40.3646,1537.83 40.8178,1535.79 41.4474,1533.79 42.2486,1531.86 43.2154,1530 44.3404,1528.23 45.6149,1526.57 47.0294,1525.03 48.5731,1523.61 50.2342,1522.34 52,1521.22 53.8572,1520.25 55.7915,1519.45 57.7883,1518.82 59.8324,1518.36 61.9083,1518.09 64,1518" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="62" y="1549.0" font-size="22" text-anchor="start" fill="#305575">Results &amp; provenance</text>
+<text x="62" y="1578.0" font-size="22" text-anchor="start" fill="#111111">• *_pose.npz: raw image/world + cleaned</text>
+<text x="62" y="1607.0" font-size="22" text-anchor="start" fill="#111111">  arrays</text>
+<text x="62" y="1636.0" font-size="22" text-anchor="start" fill="#111111">• *_pose.json: selection, missingness or</text>
+<text x="62" y="1665.0" font-size="22" text-anchor="start" fill="#111111">  error</text>
+<text x="62" y="1694.0" font-size="22" text-anchor="start" fill="#111111">• Skeleton video and available selected</text>
+<text x="62" y="1723.0" font-size="22" text-anchor="start" fill="#111111">  stills</text>
+</g>
+<g class="edge" data-from="stage_6_note" data-to="stage_6"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="510,1636.5 580,1636.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="565.808,1643.89 580,1636.5 565.808,1629.11" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_6" data-to="stage_7"><title>Summarized process order</title>
+<polyline class="outline" points="780,1693.5 780,1801" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,1786.81 780,1801 787.388,1786.81" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="03_blazepose_stage_7" data-node="stage_7"><title>Source nodes: export</title>
+<polygon class="outline" points="780,1801 980,1893 780,1985 580,1893" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="1885.0" font-size="26" text-anchor="middle" fill="#111111">Selection</text>
+<text x="780" y="1919.0" font-size="26" text-anchor="middle" fill="#111111">available?</text>
+</g>
+<g class="card" data-node="stage_7_note"><title>Export condition</title>
+<polygon class="outline" points="1496,1818 1498.09,1818.09 1500.17,1818.36 1502.21,1818.82 1504.21,1819.45 1506.14,1820.25 1508,1821.22 1509.77,1822.34 1511.43,1823.61 1512.97,1825.03 1514.39,1826.57 1515.66,1828.23 1516.78,1830 1517.75,1831.86 1518.55,1833.79 1519.18,1835.79 1519.64,1837.83 1519.91,1839.91 1520,1842 1520,1944 1519.91,1946.09 1519.64,1948.17 1519.18,1950.21 1518.55,1952.21 1517.75,1954.14 1516.78,1956 1515.66,1957.77 1514.39,1959.43 1512.97,1960.97 1511.43,1962.39 1509.77,1963.66 1508,1964.78 1506.14,1965.75 1504.21,1966.55 1502.21,1967.18 1500.17,1967.64 1498.09,1967.91 1496,1968 1074,1968 1071.91,1967.91 1069.83,1967.64 1067.79,1967.18 1065.79,1966.55 1063.86,1965.75 1062,1964.78 1060.23,1963.66 1058.57,1962.39 1057.03,1960.97 1055.61,1959.43 1054.34,1957.77 1053.22,1956 1052.25,1954.14 1051.45,1952.21 1050.82,1950.21 1050.36,1948.17 1050.09,1946.09 1050,1944 1050,1842 1050.09,1839.91 1050.36,1837.83 1050.82,1835.79 1051.45,1833.79 1052.25,1831.86 1053.22,1830 1054.34,1828.23 1055.61,1826.57 1057.03,1825.03 1058.57,1823.61 1060.23,1822.34 1062,1821.22 1063.86,1820.25 1065.79,1819.45 1067.79,1818.82 1069.83,1818.36 1071.91,1818.09 1074,1818" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="1849.0" font-size="22" text-anchor="start" fill="#305575">Export condition</text>
+<text x="1072" y="1878.0" font-size="22" text-anchor="start" fill="#111111">• Success → position indices and times_ms</text>
+<text x="1072" y="1907.0" font-size="22" text-anchor="start" fill="#111111">• Failure → retain artifacts, then raise error</text>
+<text x="1072" y="1936.0" font-size="22" text-anchor="start" fill="#111111">• No ball-contact eligibility gate</text>
+</g>
+<g class="edge" data-from="stage_7_note" data-to="stage_7"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,1893 980,1893" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="994.192,1885.61 980,1893 994.192,1900.39" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="edge" data-from="stage_7" data-to="stage_8"><title>Summarized process order</title>
+<polyline class="outline" points="780,1985 780,2105.5" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="772.612,2091.31 780,2105.5 787.388,2091.31" fill="none" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g class="card" id="03_blazepose_stage_8" data-node="stage_8"><title>Source nodes: done</title>
+<polygon class="outline" points="600,2105.5 980,2105.5 960,2193.5 580,2193.5" fill="white" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="780" y="2158.5" font-size="26" text-anchor="middle" fill="#111111">Final body-only outputs</text>
+</g>
+<g class="card" data-node="stage_8_note"><title>Files &amp; downstream scope</title>
+<polygon class="outline" points="1496,2031 1498.09,2031.09 1500.17,2031.36 1502.21,2031.82 1504.21,2032.45 1506.14,2033.25 1508,2034.22 1509.77,2035.34 1511.43,2036.61 1512.97,2038.03 1514.39,2039.57 1515.66,2041.23 1516.78,2043 1517.75,2044.86 1518.55,2046.79 1519.18,2048.79 1519.64,2050.83 1519.91,2052.91 1520,2055 1520,2244 1519.91,2246.09 1519.64,2248.17 1519.18,2250.21 1518.55,2252.21 1517.75,2254.14 1516.78,2256 1515.66,2257.77 1514.39,2259.43 1512.97,2260.97 1511.43,2262.39 1509.77,2263.66 1508,2264.78 1506.14,2265.75 1504.21,2266.55 1502.21,2267.18 1500.17,2267.64 1498.09,2267.91 1496,2268 1074,2268 1071.91,2267.91 1069.83,2267.64 1067.79,2267.18 1065.79,2266.55 1063.86,2265.75 1062,2264.78 1060.23,2263.66 1058.57,2262.39 1057.03,2260.97 1055.61,2259.43 1054.34,2257.77 1053.22,2256 1052.25,2254.14 1051.45,2252.21 1050.82,2250.21 1050.36,2248.17 1050.09,2246.09 1050,2244 1050,2055 1050.09,2052.91 1050.36,2050.83 1050.82,2048.79 1051.45,2046.79 1052.25,2044.86 1053.22,2043 1054.34,2041.23 1055.61,2039.57 1057.03,2038.03 1058.57,2036.61 1060.23,2035.34 1062,2034.22 1063.86,2033.25 1065.79,2032.45 1067.79,2031.82 1069.83,2031.36 1071.91,2031.09 1074,2031" fill="white" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 8"/>
+<text x="1072" y="2062.0" font-size="22" text-anchor="start" fill="#305575">Files &amp; downstream scope</text>
+<text x="1072" y="2091.0" font-size="22" text-anchor="start" fill="#111111">• identified_frames.json on successful</text>
+<text x="1072" y="2120.0" font-size="22" text-anchor="start" fill="#111111">  selection</text>
+<text x="1072" y="2149.0" font-size="22" text-anchor="start" fill="#111111">• Workflow-local run directory and</text>
+<text x="1072" y="2178.0" font-size="22" text-anchor="start" fill="#111111">  selected JPGs</text>
+<text x="1072" y="2207.0" font-size="22" text-anchor="start" fill="#111111">• No selected-frame NPZ or public score</text>
+<text x="1072" y="2236.0" font-size="22" text-anchor="start" fill="#111111">  command</text>
+</g>
+<g class="edge" data-from="stage_8_note" data-to="stage_8"><title>Supporting information / metadata; not an execution branch</title>
+<polyline class="outline" points="1050,2149.5 970,2149.5" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="outline" points="984.192,2142.11 970,2149.5 984.192,2156.89" fill="none" stroke="#305575" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="780" y="2333" font-size="20" text-anchor="middle" fill="#305575">Stage summaries • Detailed calls, optional paths and source links: README.md / source_audit.json</text>
+</svg>

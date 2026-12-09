@@ -201,6 +201,14 @@ P1_vs_reference.jpg ... P10_vs_reference.jpg
 
 独立的 [score_swing.py](golf_workflows/score_swing.py) 工作流使用针对特定位置的评分标准将用户与经 3D 提升的参考视频进行比较，并单独报告一个杆头路径评分。其评分标准列表和路径评分不用于本文档所述的标准图表方法。
 
+## P5/P6 动作质量补充（2026-11-13）
+
+[P5/P6 补充条件](rtmw_workflow/DOWNSWING_CRITERIA.md) 将 HackMotion 的早期下杆说明落实为下肢启动顺序、手臂连接、参考挥杆平面和杆面观测四项。完整序列及观测掩码可用时生成 `downswing_criteria.json`；标准比较器在 `score.json.supplementary_downswing` 携带该报告。每项分数是明确标注的工程启发式，不是 HackMotion 分数，不加入上文的 14 项角度均分。缺测、未标定平面或无杆面观测时输出 `null`；十张静态图不能提供启动时序。该补充不改变原有 `pose_score` 的含义。
+
+## P7 必要评分条件（2026-11-13）
+
+当结果明确未捕获接触候选（包括 RTMW 缺少严格接触证据）时，P7 只能作为近似显示帧：`positions.p7=null`，完整 `pose_score=null`；其余阶段只给 `partial_pose_score`。通用旧结果缺少接触字段时保留历史行为并标记 `legacy_unverified`。球已离位或宽范围近球本身不构成准确击球姿态依据。定位、持续球状态、严格近球容差、人工选择来源和时间区间见 [P7 接触规则](rtmw_workflow/P7_CONTACT_RULES.md)。
+
 ## 实现参考
 
 - [compare_standard_frames.py](golf_workflows/compare_standard_frames.py)：姿势定义、环形角度差、汇总、显示对齐和输出。

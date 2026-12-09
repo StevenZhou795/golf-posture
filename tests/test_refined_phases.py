@@ -236,7 +236,40 @@ class RefinedPhasesTests(unittest.TestCase):
         self.assertFalse(details['contact_captured'])
         points[56,18]=[40,0]
         details=contact_frame(swing,[0,0],(49,61),82,presence=presence)[2]
+        self.assertFalse(details['contact_captured'])  # Search radius is not contact tolerance.
+        points[56,18]=[10,0]
+        details=contact_frame(swing,[0,0],(49,61),82,presence=presence)[2]
         self.assertTrue(details['contact_captured'])
+
+    def test_outside_bracket_approach_is_not_clamped_to_post_impact_frame(self):
+        points, valid = swing_fixture()
+        points[:, 18] = [1000, 0]
+        points[37, 18] = [185, 0]
+        points[38, 18] = [123, 0]
+        valid[39, 18] = False
+        swing = SimpleNamespace(points=points, valid=valid, frames=len(points))
+        presence = {f: f < 39 for f in range(29, 47)}
+        frame, source, details = contact_frame(swing, [0, 0], (35, 46), 84, presence=presence)
+        self.assertEqual((frame, source), (38, 'ball_departure'))
+        self.assertEqual(details['contact_between'], [38, 39])
+        self.assertFalse(details['approach_within_contact_interval'])
+        self.assertFalse(details['contact_captured'])
+
+    def test_tracker_and_single_detection_miss_cannot_confirm_contact(self):
+        points, valid = swing_fixture()
+        points[:, 18] = [1000, 0]
+        valid[56, 18] = False
+        swing = SimpleNamespace(points=points, valid=valid, frames=len(points))
+        presence = {f: f < 56 for f in range(46, 62)}
+        tracked = np.full((len(points), 2), 1000.)
+        tracked[56] = [0, 0]
+        details = contact_frame(swing, [0, 0], (49, 61), 82, tracked=tracked, presence=presence)[2]
+        self.assertFalse(details['contact_captured'])
+        points[56, 18] = [1, 0]
+        valid[56, 18] = True
+        presence = {55: True, 56: False}
+        details = contact_frame(swing, [0, 0], (49, 61), 82, presence=presence)[2]
+        self.assertFalse(details['contact_captured'])
 
     def test_clubhead_motion_measures_both_contact_frames(self):
         # 008: clubhead short of the ball while it is at rest, then a streak over the ball spot.

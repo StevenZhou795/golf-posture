@@ -1,0 +1,695 @@
+{
+  "width": 1560,
+  "height": 2096,
+  "direction": "top-to-bottom",
+  "body_font": 22,
+  "title_font": 26,
+  "nodes": 8,
+  "edges": 15,
+  "source_nodes": 34,
+  "source_edges": 37,
+  "node_edge_collisions": 0,
+  "stages": [
+    {
+      "title": "Source video\nand configuration",
+      "shape": "cylinder",
+      "side": "right",
+      "category": "Dataset & input metadata",
+      "notes": [
+        "Original frames, FPS and source indices",
+        "Model weights and workflow-local paths",
+        "Optional golfer ROI / reviewed positions"
+      ],
+      "members": [
+        "roi"
+      ],
+      "id": "stage_1",
+      "main_lines": [
+        "Source video",
+        "and configuration"
+      ],
+      "note_lines": [
+        [
+          "Dataset & input metadata",
+          true
+        ],
+        [
+          "\u2022 Original frames, FPS and source indices",
+          false
+        ],
+        [
+          "\u2022 Model weights and workflow-local paths",
+          false
+        ],
+        [
+          "\u2022 Optional golfer ROI / reviewed positions",
+          false
+        ]
+      ],
+      "note_height": 150,
+      "main_height": 114,
+      "cy": 260.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 203.0,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 185.0,
+        "note_width": 470,
+        "note_height": 150
+      }
+    },
+    {
+      "title": "Automated\n2D inference",
+      "shape": "process",
+      "side": "left",
+      "category": "Code, models & tools",
+      "notes": [
+        "RTMW-X: 133 body landmarks stored",
+        "YOLOX target lock; SwingTrace club boxes",
+        "17 body points + 2 box-centre proxies"
+      ],
+      "members": [
+        "entry",
+        "load",
+        "decode",
+        "lock",
+        "rtmw",
+        "adapter",
+        "club",
+        "map",
+        "associate",
+        "proxy"
+      ],
+      "id": "stage_2",
+      "main_lines": [
+        "Automated",
+        "2D inference"
+      ],
+      "note_lines": [
+        [
+          "Code, models & tools",
+          true
+        ],
+        [
+          "\u2022 RTMW-X: 133 body landmarks stored",
+          false
+        ],
+        [
+          "\u2022 YOLOX target lock; SwingTrace club",
+          false
+        ],
+        [
+          "  boxes",
+          false
+        ],
+        [
+          "\u2022 17 body points + 2 box-centre proxies",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 114,
+      "cy": 470.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 413.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 40,
+        "note_y": 381.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Preliminary\n2D trajectories",
+      "shape": "output",
+      "side": "right",
+      "category": "Intermediate results & metadata",
+      "notes": [
+        "Swing2D: points, validity and filled tracks",
+        "Confidence, boxes and detection provenance",
+        "RTMW also saves native 133-point tracks"
+      ],
+      "members": [
+        "join",
+        "native"
+      ],
+      "id": "stage_3",
+      "main_lines": [
+        "Preliminary",
+        "2D trajectories"
+      ],
+      "note_lines": [
+        [
+          "Intermediate results & metadata",
+          true
+        ],
+        [
+          "\u2022 Swing2D: points, validity and filled tracks",
+          false
+        ],
+        [
+          "\u2022 Confidence, boxes and detection",
+          false
+        ],
+        [
+          "  provenance",
+          false
+        ],
+        [
+          "\u2022 RTMW also saves native 133-point tracks",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 114,
+      "cy": 695.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 638.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 606.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Evidence and\nquality checks",
+      "shape": "diamond",
+      "side": "left",
+      "category": "Evidence, review & failure conditions",
+      "notes": [
+        "P1 / P4 anchors; ball-image evidence for P7",
+        "Optional reviewed positions / manual ball spot",
+        "Coverage or skeleton failure \u2192 diagnostics",
+        "RTMW passes no shaft-angle measurements"
+      ],
+      "members": [
+        "adapt",
+        "prepare",
+        "angles",
+        "track",
+        "anchors",
+        "ball",
+        "contact",
+        "quality",
+        "fail"
+      ],
+      "id": "stage_4",
+      "main_lines": [
+        "Evidence and",
+        "quality checks"
+      ],
+      "note_lines": [
+        [
+          "Evidence, review & failure conditions",
+          true
+        ],
+        [
+          "\u2022 P1 / P4 anchors; ball-image evidence for",
+          false
+        ],
+        [
+          "  P7",
+          false
+        ],
+        [
+          "\u2022 Optional reviewed positions / manual ball",
+          false
+        ],
+        [
+          "  spot",
+          false
+        ],
+        [
+          "\u2022 Coverage or skeleton failure \u2192",
+          false
+        ],
+        [
+          "  diagnostics",
+          false
+        ],
+        [
+          "\u2022 RTMW passes no shaft-angle",
+          false
+        ],
+        [
+          "  measurements",
+          false
+        ]
+      ],
+      "note_height": 295,
+      "main_height": 184,
+      "cy": 978.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 886.5,
+        "width": 400,
+        "height": 184,
+        "note_x": 40,
+        "note_y": 831.0,
+        "note_width": 470,
+        "note_height": 295
+      }
+    },
+    {
+      "title": "3D reconstruction\nand refinement",
+      "shape": "process",
+      "side": "right",
+      "category": "Processing methods",
+      "notes": [
+        "Normalize to a 1280 \u00d7 720 virtual canvas",
+        "MixSTE2: 243-frame windows, mirror averaging",
+        "Constrained club geometry refinement"
+      ],
+      "members": [
+        "canvas",
+        "lift",
+        "refine"
+      ],
+      "id": "stage_5",
+      "main_lines": [
+        "3D reconstruction",
+        "and refinement"
+      ],
+      "note_lines": [
+        [
+          "Processing methods",
+          true
+        ],
+        [
+          "\u2022 Normalize to a 1280 \u00d7 720 virtual canvas",
+          false
+        ],
+        [
+          "\u2022 MixSTE2: 243-frame windows, mirror",
+          false
+        ],
+        [
+          "  averaging",
+          false
+        ],
+        [
+          "\u2022 Constrained club geometry refinement",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 114,
+      "cy": 1261.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1204.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 1172.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "P1\u2013P10 selection",
+      "shape": "process",
+      "side": "left",
+      "category": "Selection rules & saved sequence",
+      "notes": [
+        "Ordered joint selection with rule fallback",
+        "Source stills, 3D panels and P7 bracket",
+        "Full-sequence NPZ / JSON retain provenance"
+      ],
+      "members": [
+        "select",
+        "render",
+        "arrays"
+      ],
+      "id": "stage_6",
+      "main_lines": [
+        "P1\u2013P10 selection"
+      ],
+      "note_lines": [
+        [
+          "Selection rules & saved sequence",
+          true
+        ],
+        [
+          "\u2022 Ordered joint selection with rule fallback",
+          false
+        ],
+        [
+          "\u2022 Source stills, 3D panels and P7 bracket",
+          false
+        ],
+        [
+          "\u2022 Full-sequence NPZ / JSON retain",
+          false
+        ],
+        [
+          "  provenance",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 88,
+      "cy": 1486.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 1442.5,
+        "width": 400,
+        "height": 88,
+        "note_x": 40,
+        "note_y": 1397.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Validate export\nand P7 evidence",
+      "shape": "diamond",
+      "side": "right",
+      "category": "Validation & analysis",
+      "notes": [
+        "Ten distinct, increasing source indices",
+        "Finite selected poses and required images",
+        "P7 evidence controls scoring eligibility"
+      ],
+      "members": [
+        "export"
+      ],
+      "id": "stage_7",
+      "main_lines": [
+        "Validate export",
+        "and P7 evidence"
+      ],
+      "note_lines": [
+        [
+          "Validation & analysis",
+          true
+        ],
+        [
+          "\u2022 Ten distinct, increasing source indices",
+          false
+        ],
+        [
+          "\u2022 Finite selected poses and required images",
+          false
+        ],
+        [
+          "\u2022 P7 evidence controls scoring eligibility",
+          false
+        ]
+      ],
+      "note_height": 150,
+      "main_height": 184,
+      "cy": 1714.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1622.0,
+        "width": 400,
+        "height": 184,
+        "note_x": 1050,
+        "note_y": 1639.0,
+        "note_width": 470,
+        "note_height": 150
+      }
+    },
+    {
+      "title": "Final output bundle",
+      "shape": "output",
+      "side": "right",
+      "category": "Files, metadata & downstream use",
+      "notes": [
+        "Selected-frame NPZ / JSON; P1\u2013P10 JPG",
+        "Frame evidence, timing and batch status",
+        "Validation audits files; scoring is external"
+      ],
+      "members": [
+        "selected",
+        "enrich",
+        "evidence",
+        "batch",
+        "score_note"
+      ],
+      "id": "stage_8",
+      "main_lines": [
+        "Final output bundle"
+      ],
+      "note_lines": [
+        [
+          "Files, metadata & downstream use",
+          true
+        ],
+        [
+          "\u2022 Selected-frame NPZ / JSON; P1\u2013P10 JPG",
+          false
+        ],
+        [
+          "\u2022 Frame evidence, timing and batch status",
+          false
+        ],
+        [
+          "\u2022 Validation audits files; scoring is external",
+          false
+        ]
+      ],
+      "note_height": 150,
+      "main_height": 88,
+      "cy": 1927.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1883.0,
+        "width": 400,
+        "height": 88,
+        "note_x": 1050,
+        "note_y": 1852.0,
+        "note_width": 470,
+        "note_height": 150
+      }
+    }
+  ],
+  "routes": [
+    {
+      "a": "stage_1_note",
+      "b": "stage_1",
+      "points": [
+        [
+          1050,
+          260.0
+        ],
+        [
+          980.0,
+          260.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_1",
+      "b": "stage_2",
+      "points": [
+        [
+          780,
+          317.0
+        ],
+        [
+          780,
+          413.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_2_note",
+      "b": "stage_2",
+      "points": [
+        [
+          510,
+          470.5
+        ],
+        [
+          580.0,
+          470.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_2",
+      "b": "stage_3",
+      "points": [
+        [
+          780,
+          527.5
+        ],
+        [
+          780,
+          638.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_3_note",
+      "b": "stage_3",
+      "points": [
+        [
+          1050,
+          695.5
+        ],
+        [
+          970.0,
+          695.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_3",
+      "b": "stage_4",
+      "points": [
+        [
+          780,
+          752.5
+        ],
+        [
+          780,
+          886.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_4_note",
+      "b": "stage_4",
+      "points": [
+        [
+          510,
+          978.5
+        ],
+        [
+          580.0,
+          978.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_4",
+      "b": "stage_5",
+      "points": [
+        [
+          780,
+          1070.5
+        ],
+        [
+          780,
+          1204.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_5_note",
+      "b": "stage_5",
+      "points": [
+        [
+          1050,
+          1261.5
+        ],
+        [
+          980.0,
+          1261.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_5",
+      "b": "stage_6",
+      "points": [
+        [
+          780,
+          1318.5
+        ],
+        [
+          780,
+          1442.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_6_note",
+      "b": "stage_6",
+      "points": [
+        [
+          510,
+          1486.5
+        ],
+        [
+          580.0,
+          1486.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_6",
+      "b": "stage_7",
+      "points": [
+        [
+          780,
+          1530.5
+        ],
+        [
+          780,
+          1622.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_7_note",
+      "b": "stage_7",
+      "points": [
+        [
+          1050,
+          1714.0
+        ],
+        [
+          980.0,
+          1714.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_7",
+      "b": "stage_8",
+      "points": [
+        [
+          780,
+          1806.0
+        ],
+        [
+          780,
+          1883.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_8_note",
+      "b": "stage_8",
+      "points": [
+        [
+          1050,
+          1927.0
+        ],
+        [
+          970.0,
+          1927.0
+        ]
+      ]
+    }
+  ]
+}

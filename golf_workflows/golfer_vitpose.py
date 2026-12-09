@@ -34,13 +34,13 @@ class GolferViTPose:
     joint_pose = True
     confidence_threshold = .10
 
-    def __init__(self, checkpoint=CHECKPOINT, cpu_threads=8):
+    def __init__(self, checkpoint=CHECKPOINT, cpu_threads=8, device="cpu"):
         if cpu_threads < 1:
             raise ValueError('cpu_threads must be positive')
         torch.set_num_threads(cpu_threads)
         from golf_workflows.official_yolox import OfficialGolferDetector
-        self.detector = OfficialGolferDetector()
-        self.model = load_checkpoint(Path(checkpoint), keypoints=22)
+        self.detector = OfficialGolferDetector(device=device)
+        self.model = load_checkpoint(Path(checkpoint), keypoints=22, device=device)
         self.initial_golfer_box = None
         self.diagnostics_dir = None
         self.body_fallback_model = None
@@ -49,7 +49,7 @@ class GolferViTPose:
             club_pose_backend=BACKEND, club_crop_backend='official-yolox-1cls',
             joints=joint_names(22), joint_count=22, input_size_hw=[256, 192],
             decoder='UDPHeatmap + DARK refinement', flip_test=True,
-            strict_parameter_load=True, cpu_threads=cpu_threads,
+            strict_parameter_load=True, cpu_threads=cpu_threads, inference_device=str(device),
             confidence_threshold=self.confidence_threshold,
             crop_source='one-class YOLOX golfer box; UDP bbox expansion 1.25',
             person_detector=self.detector.metadata,
@@ -72,7 +72,8 @@ class GolferViTPose:
     def infer_crop(self, frame, crop_box):
         """22 landmarks (original pixels) and confidences from one flip-tested crop."""
         image, center, scale, matrix = crop_person(frame, crop_box)
-        output = self.model(torch.cat([image, image.flip(-1)]))
+        batch = torch.cat([image, image.flip(-1)]).to(next(self.model.parameters()).device)
+        output = self.model(batch)
         heatmap = (output[0] + output[1, FLIP].flip(-1)) / 2
         xy, confidence = decode_heatmaps(heatmap.cpu().numpy(), center, scale)
         return xy, confidence, matrix

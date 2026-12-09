@@ -42,6 +42,7 @@ P8_MIN_ARM_PROGRESS = 0.25
 P10_APEX_FRACTION = 0.05
 MAX_LEVEL_DEGREES = 10.0
 CONFIDENCE_SCALE = 2.0
+P6_PARALLEL_TOLERANCE_DEG = 15.0  # Engineering tolerance, not a coaching standard.
 
 
 def _unit_rows(vectors: np.ndarray) -> np.ndarray:
@@ -271,6 +272,8 @@ def select_positions(
     confidence: np.ndarray | None = None,
     reserve_positions: bool = True,
     image_points: np.ndarray | None = None,
+    use_club_cues: bool = True,
+    independent_selection: bool = False,
 ) -> tuple[dict[str, int | None], dict]:
     """P1-P10 with per-position confidence, sources and sub-frame times.
 
@@ -298,9 +301,13 @@ def select_positions(
         observed_arm = arm_elevation(image_points, image_hands, lead)
         crossing = smooth_signal(np.where(np.isfinite(observed_arm), observed_arm, elevation))
         details["p9_signal"] = "image_lead_arm"
-    tilt = smooth_signal(shaft_tilt_degrees(poses))
+    raw_tilt = shaft_tilt_degrees(poses)
+    tilt = smooth_signal(raw_tilt)
     extension = smooth_signal(elbow_extension(poses))
     observed = None if club_observed is None else np.asarray(club_observed, dtype=bool)
+    if not use_club_cues:
+        observed = np.zeros(n, dtype=bool)
+        details["ablation_use_club_cues"] = False
     shoulder = 11 if lead == "left" else 14
     finite = np.flatnonzero(np.isfinite(poses).all(axis=(1, 2)))
     last = int(finite[-1]) if reserve and len(finite) else n - 1
@@ -315,8 +322,18 @@ def select_positions(
     p2_cost, p2_shaft = _shaft_or_arm_cost(elevation, tilt, observed, back, hanging_at(address))
     # Downswing: P5 then P6, strictly between P4 and P7.
     down = _band(n, top + 1, impact - 1)
-    p5_cost = _crossing_cost(elevation, _band(n, top + 1, impact - 1 - reserve), rising=False)
-    p6_cost, p6_shaft = _shaft_or_arm_cost(elevation, tilt, observed, down, hanging_at(impact))
+    lowering = np.gradient(elevation) < 0 if n > 1 else np.zeros(n, dtype=bool)
+    p5_cost = _crossing_cost(elevation, _band(n, top + 1, impact - 1 - reserve) & lowering, rising=False)
+    # P6 is after the lead arm has lowered through horizontal. A shaft near
+    # horizontal beside the top belongs to P4/P5, not the pre-impact checkpoint.
+    p6_allowed = down & np.isfinite(elevation) & (elevation <= 0)
+    # Do not smooth predictions from missing club frames into observed frames:
+    # a hallucinated parallel shaft can otherwise make a steep shaft look flat.
+    p6_observed = np.isfinite(raw_tilt) & (raw_tilt <= P6_PARALLEL_TOLERANCE_DEG)
+    if observed is not None:
+        p6_observed &= observed
+    p6_cost, p6_shaft = _shaft_or_arm_cost(elevation, raw_tilt, p6_observed,
+                                         p6_allowed, hanging_at(impact))
     # Follow-through: P8, P9, P10 after P7.
     after = _band(n, impact + 1 + reserve, last)
     p9_cost = _crossing_cost(crossing, after, rising=True)
@@ -371,16 +388,35 @@ def select_positions(
 
     segments = (("p2", "p3"), (p2_cost, p3_cost)), (("p5", "p6"), (p5_cost, p6_cost)), \
                (("p8", "p9", "p10"), (p8_cost, p9_cost, p10_cost))
-    for names, costs in segments:
-        frames, confidences = ordered_dp(list(costs))
-        for name, frame, score in zip(names, frames, confidences):
-            positions[name] = frame
-            details["confidence"][name] = None if score is None else round(score, 3)
+    if independent_selection:
+        details["method"] = "independent_argmin"
+        details["ablation_independent_selection"] = True
+        for names, costs in segments:
+            for name, cost in zip(names, costs):
+                arr = np.asarray(cost, dtype=float)
+                positions[name] = int(np.argmin(arr)) if np.isfinite(arr).any() else None
+                details["confidence"][name] = None
+    else:
+        for names, costs in segments:
+            frames, confidences = ordered_dp(list(costs))
+            for name, frame, score in zip(names, frames, confidences):
+                positions[name] = frame
+                details["confidence"][name] = None if score is None else round(score, 3)
     for name, flags in (("p2", p2_shaft), ("p6", p6_shaft), ("p8", p8_shaft)):
         frame = positions[name]
         if frame is not None:
             details["sources"][name] = ("observed_shaft" if observed is not None else "shaft") if flags[frame] \
                 else "lead_arm_progress"
+    p6_frame = positions['p6']
+    details['downswing_identification'] = dict(
+        p5_interval=[top, p6_frame] if p6_frame is not None else None,
+        p5_representative='descending_lead_arm_parallel',
+        p6_parallel_tolerance_deg=P6_PARALLEL_TOLERANCE_DEG,
+        p6_status=('observed_proxy_near_parallel' if p6_frame is not None
+                   and observed is not None and p6_observed[p6_frame] and p6_shaft[p6_frame]
+                   else 'estimated_checkpoint'),
+        p6_raw_shaft_tilt_deg=(float(raw_tilt[p6_frame]) if p6_frame is not None
+                               and np.isfinite(raw_tilt[p6_frame]) else None))
     # Sub-frame times on the smoothed signals; frames stay the nearest index.
     for name, signal in (("p3", elevation), ("p5", elevation), ("p9", crossing)):
         if positions[name] is not None:
@@ -395,6 +431,9 @@ def select_positions(
             target_value = hanging + share * (0.0 - hanging)
             details["subframe"][name] = _crossing_time(elevation, frame, target_value)
         else:
+            if name == 'p6':
+                # Interpolation across an unobserved neighbour is not evidence.
+                signal = np.where(p6_observed, raw_tilt, np.nan)
             details["subframe"][name] = _extremum_time(signal, frame)
     if positions["p10"] is not None:
         details["subframe"]["p10"] = _extremum_time(np.where(np.isfinite(p10_cost), p10_cost, np.nan),

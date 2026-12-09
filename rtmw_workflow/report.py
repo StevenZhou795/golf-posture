@@ -29,10 +29,18 @@ def export(folder, video):
     fallback = summary.get('phase_detection', {}).get('fallback')
     if fallback == 'no_corroborated_wrist_rise_and_return':
         raise ValueError('Untrusted P1-P10: original detector reports ' + fallback)
+    from golf_workflows.downswing_criteria import from_folder
+    downswing = from_folder(folder)
+    write_json(folder/'downswing_criteria.json', downswing)
     manifest = export_identified_frames(folder)
+    manifest['supplementary_downswing'] = downswing
     with np.load(folder / 'wholebody.npz') as data:
         times = data['times_ms'].copy()
     selection = summary['checkpoint_selection']
+    impact = manifest['impact_assessment']
+    bounds = impact.get('contact_between')
+    if bounds and all(0 <= f < len(times) for f in bounds):
+        impact['contact_time_bounds_ms'] = [float(times[f]) for f in bounds]
     for row in manifest['frames']:
         p = row['position']
         row.update(time_ms=float(times[row['frame_index']]),
@@ -41,6 +49,14 @@ def export(folder, video):
             subframe_ms=(selection.get('subframe_ms') or {}).get(p))
         row['confidence_note'] = ('Original selector score; not a calibrated probability.' if row['confidence'] is not None
                                   else 'Original phase detector does not emit a numerical confidence for this anchor.')
+        if p == 'p5':
+            row['definition_status'] = 'representative_of_early_downswing_interval'
+        elif p == 'p6':
+            row['definition_status'] = downswing.get('identification', {}).get('p6_status', 'not_verified')
+        elif p == 'p7':
+            row['definition_status'] = impact['status']
+            row['scoring_eligible'] = impact['scoring_eligible']
+            row['contact_between'] = bounds
     native = folder/'swingtrace_detections.json'
     if native.is_file():
         from .frame_evidence import enrich_manifest
@@ -73,7 +89,15 @@ def export(folder, video):
         image = cv2.resize(image, (round(image.shape[1]*ratio), round(image.shape[0]*ratio)))
         tile = np.full((336, 320, 3), 245, np.uint8)
         tile[36:36+image.shape[0], (320-image.shape[1])//2:(320+image.shape[1])//2] = image
-        cv2.putText(tile, f'P{i}  frame {manifest["frames"][i-1]["frame_index"]}',
+        row = manifest['frames'][i-1]
+        label = f'P{i}'
+        if i == 5:
+            label += ' sample'
+        elif i == 6 and row.get('definition_status') != 'observed_proxy_near_parallel':
+            label += ' est.'
+        elif i == 7 and row.get('scoring_eligible') is False:
+            label += ' approx.'
+        cv2.putText(tile, f'{label}  frame {row["frame_index"]}',
             (8, 25), cv2.FONT_HERSHEY_SIMPLEX, .6, (30, 30, 30), 1, cv2.LINE_AA)
         tiles.append(tile)
     if not cv2.imwrite(str(folder / 'ten_frames.jpg'), np.vstack([np.hstack(tiles[:5]), np.hstack(tiles[5:])])):

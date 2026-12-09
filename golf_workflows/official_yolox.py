@@ -166,7 +166,7 @@ class GolfPoseYOLOX(nn.Module):
         return self.bbox_head(self.neck(self.backbone(x)))
 
 
-def _load_weights(path: Path, num_classes=2) -> GolfPoseYOLOX:
+def _load_weights(path: Path, num_classes=2, device="cpu") -> GolfPoseYOLOX:
     allowed = [builtins.getattr, np.ndarray, np.dtype,
                (multiarray._reconstruct, "numpy.core.multiarray._reconstruct"),
                (multiarray.scalar, "numpy.core.multiarray.scalar")]
@@ -181,7 +181,7 @@ def _load_weights(path: Path, num_classes=2) -> GolfPoseYOLOX:
         raise ValueError(f"Unexpected detector classes in {path}: {classes}")
     model = GolfPoseYOLOX(num_classes)
     model.load_state_dict(data["state_dict"], strict=True)
-    return model.eval()
+    return model.eval().to(device)
 
 
 def _prepare(frame: np.ndarray) -> tuple[torch.Tensor, float]:
@@ -231,13 +231,13 @@ def _decode(outputs, score_threshold: float, iou_threshold: float, scale: float)
 class OfficialClubDetector:
     """Released two-class YOLOX-s detector with a club-box convenience API."""
 
-    def __init__(self, checkpoint: Path | None = None, score_threshold: float = 0.01):
+    def __init__(self, checkpoint: Path | None = None, score_threshold: float = 0.01, device: str = "cpu"):
         checkpoint = Path(checkpoint) if checkpoint else next((p for p in CHECKPOINT_CANDIDATES if p.is_file()), None)
         if checkpoint is None:
             raise FileNotFoundError("golfpose_detector_2cls_yolox_s.pth was not found")
         self.checkpoint = checkpoint
         self.score_threshold = score_threshold
-        self.model = _load_weights(checkpoint)
+        self.model = _load_weights(checkpoint, device=device)
         self.metadata = {
             "club_crop_backend": "official-yolox-2cls",
             "checkpoint": str(checkpoint.relative_to(ROOT)),
@@ -246,6 +246,7 @@ class OfficialClubDetector:
             "score_threshold": score_threshold,
             "nms_iou_threshold": 0.65,
             "strict_parameter_load": True,
+            "inference_device": str(device),
         }
 
     @torch.inference_mode()
@@ -331,14 +332,14 @@ def select_box(result, label=0, minimum_score=.25, previous=None, require_overla
 class OfficialGolferDetector(OfficialClubDetector):
     """One-class golfer detector used to crop the joint 22-landmark pose input."""
 
-    def __init__(self, checkpoint=GOLFER_CHECKPOINT, score_threshold=.25):
+    def __init__(self, checkpoint=GOLFER_CHECKPOINT, score_threshold=.25, device="cpu"):
         self.checkpoint = Path(checkpoint)
         self.score_threshold = score_threshold
-        self.model = _load_weights(self.checkpoint, num_classes=1)
+        self.model = _load_weights(self.checkpoint, num_classes=1, device=device)
         self.metadata = dict(detector_backend="official-yolox-1cls",
             checkpoint=str(self.checkpoint.relative_to(ROOT)), classes=["golfer"],
             input_size=[INPUT_SIZE, INPUT_SIZE], score_threshold=score_threshold,
-            nms_iou_threshold=.65, strict_parameter_load=True)
+            nms_iou_threshold=.65, strict_parameter_load=True, inference_device=str(device))
 
     def golfer_box(self, frame, previous=None):
         result = self.predict(frame)
@@ -348,9 +349,9 @@ class OfficialGolferDetector(OfficialClubDetector):
             inference_seconds=result["inference_seconds"])
 
 
-def load_club_crop_backend(name: str):
+def load_club_crop_backend(name: str, device: str = "cpu"):
     if name == "segmentation":
         return None
     if name == "official-yolox-2cls":
-        return OfficialClubDetector()
+        return OfficialClubDetector(device=device)
     raise ValueError(f"Unknown club crop backend: {name}")

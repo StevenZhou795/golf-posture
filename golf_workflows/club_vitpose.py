@@ -21,14 +21,14 @@ CONFIDENCE = 0.10
 class ClubViTPose:
     confidence_threshold = CONFIDENCE
 
-    def __init__(self, checkpoint: Path = CHECKPOINT):
+    def __init__(self, checkpoint: Path = CHECKPOINT, device: str = "cpu"):
         checkpoint = Path(checkpoint)
         if not checkpoint.is_file():
             raise FileNotFoundError(
                 f"GolfPose club checkpoint not found: {checkpoint}. Download "
                 "golfpose_club_ViTPose_huge.pth from the official GolfPose model table."
             )
-        self.model = load_checkpoint(checkpoint, keypoints=len(LANDMARKS))
+        self.model = load_checkpoint(checkpoint, keypoints=len(LANDMARKS), device=device)
         self.checkpoint = checkpoint
         self.metadata = {
             "club_pose_backend": "golfpose_club_ViTPose_huge",
@@ -39,13 +39,15 @@ class ClubViTPose:
             "flip_test": True,
             "crop_source": "selected club bounding box",
             "strict_parameter_load": True,
+            "inference_device": str(device),
         }
 
     @torch.inference_mode()
     def predict(self, frame: np.ndarray, box: np.ndarray) -> tuple[np.ndarray, np.ndarray, dict]:
         image, center, scale, matrix = crop_person(frame, box)
         started = perf_counter()
-        output = self.model(torch.cat((image, image.flip(-1))))
+        batch = torch.cat((image, image.flip(-1))).to(next(self.model.parameters()).device)
+        output = self.model(batch)
         # The GolfPose club dataset declares no left/right keypoint swaps.
         heatmap = (output[0] + output[1].flip(-1)) / 2
         xy, confidence = decode_heatmaps(heatmap.cpu().numpy(), center, scale)
@@ -81,9 +83,9 @@ class ClubViTPose:
         return fine_xy, fine_confidence, fine_details
 
 
-def load_club_pose_backend(backend: str):
+def load_club_pose_backend(backend: str, device: str = "cpu"):
     if backend == "segmentation":
         return None
     if backend == "vitpose-huge":
-        return ClubViTPose()
+        return ClubViTPose(device=device)
     raise ValueError(f"Unknown club pose backend: {backend}")

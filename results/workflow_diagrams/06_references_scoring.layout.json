@@ -1,0 +1,607 @@
+{
+  "width": 1560,
+  "height": 1929,
+  "direction": "top-to-bottom",
+  "body_font": 22,
+  "title_font": 26,
+  "nodes": 7,
+  "edges": 13,
+  "source_nodes": 16,
+  "source_edges": 16,
+  "node_edge_collisions": 0,
+  "stages": [
+    {
+      "title": "Reference sheets\nand saved video bundle",
+      "shape": "cylinder",
+      "side": "right",
+      "category": "Datasets & metadata",
+      "notes": [
+        "One reference JPG sheet for each P1\u2013P10",
+        "Saved identified_frames.npz + matching JSON",
+        "Reference / score are separate commands"
+      ],
+      "members": [
+        "entry",
+        "sheets",
+        "bundle"
+      ],
+      "id": "stage_1",
+      "main_lines": [
+        "Reference sheets",
+        "and saved video bundle"
+      ],
+      "note_lines": [
+        [
+          "Datasets & metadata",
+          true
+        ],
+        [
+          "\u2022 One reference JPG sheet for each P1\u2013P10",
+          false
+        ],
+        [
+          "\u2022 Saved identified_frames.npz + matching",
+          false
+        ],
+        [
+          "  JSON",
+          false
+        ],
+        [
+          "\u2022 Reference / score are separate",
+          false
+        ],
+        [
+          "  commands",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 114,
+      "cy": 289.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 232.0,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 185.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "Automated\nreference construction",
+      "shape": "process",
+      "side": "left",
+      "category": "Code, models & tools",
+      "notes": [
+        "Crop panels and infer view-specific poses",
+        "MixSTE2 still lifting; align whole-body views",
+        "Club overlay is a visualization branch"
+      ],
+      "members": [
+        "panels",
+        "still",
+        "align",
+        "overlay"
+      ],
+      "id": "stage_2",
+      "main_lines": [
+        "Automated",
+        "reference construction"
+      ],
+      "note_lines": [
+        [
+          "Code, models & tools",
+          true
+        ],
+        [
+          "\u2022 Crop panels and infer view-specific poses",
+          false
+        ],
+        [
+          "\u2022 MixSTE2 still lifting; align whole-body",
+          false
+        ],
+        [
+          "  views",
+          false
+        ],
+        [
+          "\u2022 Club overlay is a visualization branch",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 114,
+      "cy": 528.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 471.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 40,
+        "note_y": 439.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Preliminary\nreference poses",
+      "shape": "output",
+      "side": "right",
+      "category": "Intermediate results & metadata",
+      "notes": [
+        "joints.npz stores numerical reference_3d",
+        "Reference and overlay JPGs show visualizations",
+        "Reference poses are not independent GT"
+      ],
+      "members": [
+        "reference"
+      ],
+      "id": "stage_3",
+      "main_lines": [
+        "Preliminary",
+        "reference poses"
+      ],
+      "note_lines": [
+        [
+          "Intermediate results & metadata",
+          true
+        ],
+        [
+          "\u2022 joints.npz stores numerical reference_3d",
+          false
+        ],
+        [
+          "\u2022 Reference and overlay JPGs show",
+          false
+        ],
+        [
+          "  visualizations",
+          false
+        ],
+        [
+          "\u2022 Reference poses are not independent GT",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 114,
+      "cy": 753.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 696.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 664.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Reference and\nvideo validation",
+      "shape": "diamond",
+      "side": "left",
+      "category": "Validation & evidence checks",
+      "notes": [
+        "Validate ten finite references and images",
+        "Validate saved video poses and matching indices",
+        "Assess P7 eligibility; skip if ineligible"
+      ],
+      "members": [
+        "validate_ref",
+        "validate_video",
+        "impact"
+      ],
+      "id": "stage_4",
+      "main_lines": [
+        "Reference and",
+        "video validation"
+      ],
+      "note_lines": [
+        [
+          "Validation & evidence checks",
+          true
+        ],
+        [
+          "\u2022 Validate ten finite references and images",
+          false
+        ],
+        [
+          "\u2022 Validate saved video poses and matching",
+          false
+        ],
+        [
+          "  indices",
+          false
+        ],
+        [
+          "\u2022 Assess P7 eligibility; skip if ineligible",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 184,
+      "cy": 981.0,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 889.0,
+        "width": 400,
+        "height": 184,
+        "note_x": 40,
+        "note_y": 891.5,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Matched\nP1\u2013P10 pose pairs",
+      "shape": "output",
+      "side": "right",
+      "category": "Prepared comparison data",
+      "notes": [
+        "Pair each video stage with its reference stage",
+        "Normalize poses and lead-side handling",
+        "Yaw alignment for comparison visualization"
+      ],
+      "members": [
+        "match",
+        "normalize"
+      ],
+      "id": "stage_5",
+      "main_lines": [
+        "Matched",
+        "P1\u2013P10 pose pairs"
+      ],
+      "note_lines": [
+        [
+          "Prepared comparison data",
+          true
+        ],
+        [
+          "\u2022 Pair each video stage with its reference",
+          false
+        ],
+        [
+          "  stage",
+          false
+        ],
+        [
+          "\u2022 Normalize poses and lead-side handling",
+          false
+        ],
+        [
+          "\u2022 Yaw alignment for comparison",
+          false
+        ],
+        [
+          "  visualization",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 114,
+      "cy": 1223.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1166.0,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 1119.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "Posture evaluation\nand analysis",
+      "shape": "diamond",
+      "side": "left",
+      "category": "Methods & interpretation",
+      "notes": [
+        "14 angle features and available-feature means",
+        "Report complete or partial posture similarity",
+        "No calibrated accuracy or pass/fail threshold"
+      ],
+      "members": [
+        "angles",
+        "partial"
+      ],
+      "id": "stage_6",
+      "main_lines": [
+        "Posture evaluation",
+        "and analysis"
+      ],
+      "note_lines": [
+        [
+          "Methods & interpretation",
+          true
+        ],
+        [
+          "\u2022 14 angle features and available-feature",
+          false
+        ],
+        [
+          "  means",
+          false
+        ],
+        [
+          "\u2022 Report complete or partial posture",
+          false
+        ],
+        [
+          "  similarity",
+          false
+        ],
+        [
+          "\u2022 No calibrated accuracy or pass/fail",
+          false
+        ],
+        [
+          "  threshold",
+          false
+        ]
+      ],
+      "note_height": 237,
+      "main_height": 184,
+      "cy": 1491.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 1399.5,
+        "width": 400,
+        "height": 184,
+        "note_x": 40,
+        "note_y": 1373.0,
+        "note_width": 470,
+        "note_height": 237
+      }
+    },
+    {
+      "title": "Final score outputs",
+      "shape": "output",
+      "side": "right",
+      "category": "Files, metadata & provenance",
+      "notes": [
+        "score.json and per-position comparison JPGs",
+        "Feature scores, coverage and impact state",
+        "workflow.json and latest-score manifest"
+      ],
+      "members": [
+        "save"
+      ],
+      "id": "stage_7",
+      "main_lines": [
+        "Final score outputs"
+      ],
+      "note_lines": [
+        [
+          "Files, metadata & provenance",
+          true
+        ],
+        [
+          "\u2022 score.json and per-position comparison",
+          false
+        ],
+        [
+          "  JPGs",
+          false
+        ],
+        [
+          "\u2022 Feature scores, coverage and impact state",
+          false
+        ],
+        [
+          "\u2022 workflow.json and latest-score manifest",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 88,
+      "cy": 1745.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1701.5,
+        "width": 400,
+        "height": 88,
+        "note_x": 1050,
+        "note_y": 1656.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    }
+  ],
+  "routes": [
+    {
+      "a": "stage_1_note",
+      "b": "stage_1",
+      "points": [
+        [
+          1050,
+          289.0
+        ],
+        [
+          980.0,
+          289.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_1",
+      "b": "stage_2",
+      "points": [
+        [
+          780,
+          346.0
+        ],
+        [
+          780,
+          471.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_2_note",
+      "b": "stage_2",
+      "points": [
+        [
+          510,
+          528.5
+        ],
+        [
+          580.0,
+          528.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_2",
+      "b": "stage_3",
+      "points": [
+        [
+          780,
+          585.5
+        ],
+        [
+          780,
+          696.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_3_note",
+      "b": "stage_3",
+      "points": [
+        [
+          1050,
+          753.5
+        ],
+        [
+          970.0,
+          753.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_3",
+      "b": "stage_4",
+      "points": [
+        [
+          780,
+          810.5
+        ],
+        [
+          780,
+          889.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_4_note",
+      "b": "stage_4",
+      "points": [
+        [
+          510,
+          981.0
+        ],
+        [
+          580.0,
+          981.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_4",
+      "b": "stage_5",
+      "points": [
+        [
+          780,
+          1073.0
+        ],
+        [
+          780,
+          1166.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_5_note",
+      "b": "stage_5",
+      "points": [
+        [
+          1050,
+          1223.0
+        ],
+        [
+          970.0,
+          1223.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_5",
+      "b": "stage_6",
+      "points": [
+        [
+          780,
+          1280.0
+        ],
+        [
+          780,
+          1399.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_6_note",
+      "b": "stage_6",
+      "points": [
+        [
+          510,
+          1491.5
+        ],
+        [
+          580.0,
+          1491.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_6",
+      "b": "stage_7",
+      "points": [
+        [
+          780,
+          1583.5
+        ],
+        [
+          780,
+          1701.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_7_note",
+      "b": "stage_7",
+      "points": [
+        [
+          1050,
+          1745.5
+        ],
+        [
+          970.0,
+          1745.5
+        ]
+      ]
+    }
+  ]
+}

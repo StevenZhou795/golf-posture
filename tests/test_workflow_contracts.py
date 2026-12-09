@@ -80,10 +80,32 @@ class WorkflowContractTests(unittest.TestCase):
         with patch('golf_workflows.compare_standard_frames.save_still'), patch('golf_workflows.compare_standard_frames.side_by_side'):
             result=compare(folder,refs,self.root/'scores',selected)
         self.assertEqual(result['pose_score'],100)
+        self.assertFalse(result['supplementary_downswing']['affects_pose_score'])
+        self.assertEqual(result['supplementary_downswing']['status'], 'unavailable')
         self.assertEqual(list(result['frames'].values()),indices)
         self.assertEqual(sum(len(v['parameters']) for v in result['positions'].values()),140)
         self.assertTrue((self.root/'scores'/'score.json').is_file())
         self.assertFalse((folder/'standard_compare').exists())
+
+    def test_unconfirmed_p7_is_preserved_but_excluded_from_complete_scoring(self):
+        folder, indices = self.video_fixture()
+        path = folder/'swing_3d.json'
+        summary = json.loads(path.read_text(encoding='utf-8'))
+        summary['impact_contact'] = dict(validation_version=2, contact_captured=False,
+            contact_status='bracketed_between_frames', contact_between=[19, 20])
+        path.write_text(json.dumps(summary), encoding='utf-8')
+        with patch('golf_workflows.standard_frames.save_still'):
+            manifest = export_identified_frames(folder)
+        self.assertFalse(manifest['impact_assessment']['scoring_eligible'])
+        selected = load_identified_frames(folder)
+        refs = self.reference_fixture()
+        with patch('golf_workflows.compare_standard_frames.save_still'), patch('golf_workflows.compare_standard_frames.side_by_side'):
+            result = compare(folder, refs, self.root/'scores', selected)
+        self.assertIsNone(result['positions']['p7'])
+        self.assertIsNone(result['pose_score'])
+        self.assertEqual(result['partial_pose_score'], 100)
+        self.assertEqual(result['assessment_status'], 'incomplete_impact_not_captured')
+        self.assertEqual(result['frames']['p7'], indices[6])
 
     def test_manifest_coordinate_mismatch_rejected(self):
         folder,_=self.video_fixture()

@@ -1,0 +1,75 @@
+{
+  "semantics_verified": true,
+  "training_overlap_reviewed": true,
+  "training_overlap_note": "Verified hscc_golf_*_2d_train.json contains only S1-S4; hscc_golf_kps22_2d_test.json contains only held-out S5 and S6 on 1280x720 camera 2120309.",
+  "test_subjects": ["S5", "S6"],
+  "coordinate_contract": "COCO hscc_golf_kps22_2d_test.json pixel coordinates on 1280x720 RGB frames from camera 2120309; foot maps to ankle in GolfPose/COCO17 and BlazePose.",
+  "joint_indices": {
+    "right_hip": 1,
+    "right_knee": 2,
+    "right_foot": 3,
+    "left_hip": 4,
+    "left_knee": 5,
+    "left_foot": 6,
+    "left_shoulder": 11,
+    "left_elbow": 12,
+    "left_wrist": 13,
+    "right_shoulder": 14,
+    "right_elbow": 15,
+    "right_wrist": 16,
+    "shaft": 17,
+    "hosel": 18
+  },
+  "sequences": [
+    {
+      "swing_id": "golfswing_S5_Swing",
+      "subject": "S5",
+      "action": "S5_Swing.2120309",
+      "image_dir": "S5/S5_Swing.2120309",
+      "video": "datasets/external/golfswing/videos/S5_Swing_2120309.mp4",
+      "complete_swing": "true",
+      "view": "face-on",
+      "development_exposure": "held_out_official_test"
+    },
+    {
+      "swing_id": "golfswing_S5_Swing_02",
+      "subject": "S5",
+      "action": "S5_Swing_02.2120309",
+      "image_dir": "S5/S5_Swing_02.2120309",
+      "video": "datasets/external/golfswing/videos/S5_Swing_02_2120309.mp4",
+      "complete_swing": "true",
+      "view": "face-on",
+      "development_exposure": "held_out_official_test"
+    },
+    {
+      "swing_id": "golfswing_S5_Swing_03",
+      "subject": "S5",
+      "action": "S5_Swing_03.2120309",
+      "image_dir": "S5/S5_Swing_03.2120309",
+      "video": "datasets/external/golfswing/videos/S5_Swing_03_2120309.mp4",
+      "complete_swing": "true",
+      "view": "face-on",
+      "development_exposure": "held_out_official_test"
+    },
+    {
+      "swing_id": "golfswing_S6_Swing_01",
+      "subject": "S6",
+      "action": "S6_Swing_01.2120309",
+      "image_dir": "S6/S6_Swing_01.2120309",
+      "video": "datasets/external/golfswing/videos/S6_Swing_01_2120309.mp4",
+      "complete_swing": "false",
+      "view": "face-on",
+      "development_exposure": "held_out_official_test"
+    },
+    {
+      "swing_id": "golfswing_S6_Swing_05",
+      "subject": "S6",
+      "action": "S6_Swing_05.2120309",
+      "image_dir": "S6/S6_Swing_05.2120309",
+      "video": "datasets/external/golfswing/videos/S6_Swing_05_2120309.mp4",
+      "complete_swing": "false",
+      "view": "face-on",
+      "development_exposure": "held_out_official_test"
+    }
+  ]
+}

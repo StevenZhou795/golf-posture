@@ -24,6 +24,7 @@ def main(argv=None):
     parser.add_argument('--references', type=Path, help='Reference folder for scoring; defaults to this workflow latest')
     parser.add_argument('--output-dir', type=Path, help='Optional empty output folder')
     parser.add_argument('--pose-cpu-threads', type=int, default=8)
+    parser.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
     parser.add_argument('--positions-json', type=Path, help='Optional reviewed P1-P10 indices; otherwise automatic')
     parser.add_argument('--golfer-box', type=float, nargs=4, metavar=('X1', 'Y1', 'X2', 'Y2'),
                         help='Golfer-with-club ROI in original-frame pixels where YOLOX misses; '

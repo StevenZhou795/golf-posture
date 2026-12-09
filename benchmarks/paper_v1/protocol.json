@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "benchmark_name": "paper_v1_fullres_p1_p10_t6",
+  "frame_index_base": 0,
+  "events_10": ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"],
+  "dynamic_events_9": ["p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10"],
+  "protocols": [
+    {"name": "fixed_1", "tolerance_frames": 1},
+    {"name": "fixed_2", "tolerance_frames": 2}
+  ],
+  "primary_metric": "macro_pce_at_2",
+  "bootstrap_iterations": 2000,
+  "bootstrap_seed": 20261127,
+  "bootstrap_cluster_unit": "source_group",
+  "valid_event_statuses": ["visible", "between_frames", "absent", "unobservable"],
+  "evaluable_event_statuses": ["visible", "between_frames"],
+  "valid_p7_gt_statuses": ["captured_candidate", "between_frames", "unobservable", "absent"],
+  "t6_confirmed_statuses": ["observed_contact_candidate"],
+  "t6_unsupported_workflows": ["blazepose"],
+  "workflows": ["rtmw", "golfpose", "blazepose", "yolo"],
+  "pairings": [
+    ["rtmw", "golfpose"],
+    ["rtmw", "blazepose"],
+    ["rtmw", "yolo"],
+    ["golfpose", "blazepose"]
+  ]
+}

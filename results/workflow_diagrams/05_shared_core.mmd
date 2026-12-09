@@ -1,0 +1,39 @@
+---
+config:
+  themeVariables:
+    fontSize: 22px
+---
+flowchart TB
+  stage_1[("Swing2D input")]:::process
+  stage_1_note["Data & input metadata<br/>• Points, valid / filled masks, boxes and scores<br/>• YOLO26n / GolfPose / RTMW backend outputs<br/>• Optional reviewed positions and ball spot"]:::note
+  stage_1_note -.-> stage_1
+  stage_2["Trajectory preparation"]:::process
+  stage_2_note["Code & processing methods<br/>• Adapt point count; trim absent outro<br/>• Fill short gaps; smooth; infer view / handedness<br/>• Track club with confidence and wrist anchors"]:::note
+  stage_2_note -.-> stage_2
+  stage_1 --> stage_2
+  stage_3[/"Preliminary anchors<br/>and contact evidence"/]:::process
+  stage_3_note["Intermediate results & metadata<br/>• P1 / P4 anchors and bounded P7 search<br/>• Independent ball presence and club proximity<br/>• Save contact bracket before 3D lifting"]:::note
+  stage_3_note -.-> stage_3
+  stage_2 --> stage_3
+  stage_4{"Evidence and<br/>quality checks"}:::process
+  stage_4_note["Review & failure conditions<br/>• Reviewed positions override automatic anchors<br/>• Check early-swing coverage and skeleton loss<br/>• Failure preserves available diagnostics"]:::note
+  stage_4_note -.-> stage_4
+  stage_3 --> stage_4
+  stage_5["3D reconstruction<br/>and refinement"]:::process
+  stage_5_note["Models & processing methods<br/>• Virtual-canvas normalization<br/>• MixSTE2 temporal lifting with mirror averaging<br/>• Club geometry refinement; retain before/after"]:::note
+  stage_5_note -.-> stage_5
+  stage_4 --> stage_5
+  stage_6[/"P1–P10 results"/]:::process
+  stage_6_note["Selection & result metadata<br/>• Initial rule candidates + joint dynamic program<br/>• Retain rule results when joint selection fails<br/>• Persist full sequences, stills and 3D panels"]:::note
+  stage_6_note -.-> stage_6
+  stage_5 --> stage_6
+  stage_7{"Export and<br/>impact assessment"}:::process
+  stage_7_note["Validation & analysis<br/>• Ten ordered indices, finite 3D and images<br/>• P7 eligibility from contact / review metadata<br/>• Legacy eligibility may remain unverified"]:::note
+  stage_7_note -.-> stage_7
+  stage_6 --> stage_7
+  stage_8[/"Final selected bundle"/]:::process
+  stage_8_note["Files & optional comparison<br/>• identified_frames.npz / JSON + provenance<br/>• Explicit downstream posture comparison only<br/>• Ineligible P7 → partial score; pose_score=None"]:::note
+  stage_8_note -.-> stage_8
+  stage_7 --> stage_8
+  classDef process fill:#fff,stroke:#111,stroke-width:2px,color:#111
+  classDef note fill:#fff,stroke:#305575,stroke-width:2px,stroke-dasharray:8 5,color:#111

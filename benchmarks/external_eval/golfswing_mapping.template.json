@@ -1,0 +1,9 @@
+{
+  "semantics_verified": false,
+  "training_overlap_reviewed": false,
+  "test_subjects": ["G5", "G6"],
+  "coordinate_contract": "positions_2d must be original RGB pixels, aligned to the exact camera/video; confirm from supplied calibration",
+  "joint_indices": {},
+  "required_joint_names": ["left_shoulder", "right_shoulder", "left_elbow", "right_elbow", "left_wrist", "right_wrist", "left_hip", "right_hip", "left_knee", "right_knee", "left_foot", "right_foot", "shaft", "hosel"],
+  "sequences": []
+}

@@ -1,0 +1,39 @@
+---
+config:
+  themeVariables:
+    fontSize: 22px
+---
+flowchart TB
+  stage_1[("Source video<br/>and configuration")]:::process
+  stage_1_note["Dataset & input metadata<br/>• Original frames, FPS and source indices<br/>• Model weights and workflow-local paths<br/>• Optional golfer ROI / reviewed positions"]:::note
+  stage_1_note -.-> stage_1
+  stage_2["Automated<br/>2D inference"]:::process
+  stage_2_note["Code, models & tools<br/>• RTMW-X: 133 body landmarks stored<br/>• YOLOX target lock; SwingTrace club boxes<br/>• 17 body points + 2 box-centre proxies"]:::note
+  stage_2_note -.-> stage_2
+  stage_1 --> stage_2
+  stage_3[/"Preliminary<br/>2D trajectories"/]:::process
+  stage_3_note["Intermediate results & metadata<br/>• Swing2D: points, validity and filled tracks<br/>• Confidence, boxes and detection provenance<br/>• RTMW also saves native 133-point tracks"]:::note
+  stage_3_note -.-> stage_3
+  stage_2 --> stage_3
+  stage_4{"Evidence and<br/>quality checks"}:::process
+  stage_4_note["Evidence, review & failure conditions<br/>• P1 / P4 anchors; ball-image evidence for P7<br/>• Optional reviewed positions / manual ball spot<br/>• Coverage or skeleton failure → diagnostics<br/>• RTMW passes no shaft-angle measurements"]:::note
+  stage_4_note -.-> stage_4
+  stage_3 --> stage_4
+  stage_5["3D reconstruction<br/>and refinement"]:::process
+  stage_5_note["Processing methods<br/>• Normalize to a 1280 × 720 virtual canvas<br/>• MixSTE2: 243-frame windows, mirror averaging<br/>• Constrained club geometry refinement"]:::note
+  stage_5_note -.-> stage_5
+  stage_4 --> stage_5
+  stage_6["P1–P10 selection"]:::process
+  stage_6_note["Selection rules & saved sequence<br/>• Ordered joint selection with rule fallback<br/>• Source stills, 3D panels and P7 bracket<br/>• Full-sequence NPZ / JSON retain provenance"]:::note
+  stage_6_note -.-> stage_6
+  stage_5 --> stage_6
+  stage_7{"Validate export<br/>and P7 evidence"}:::process
+  stage_7_note["Validation & analysis<br/>• Ten distinct, increasing source indices<br/>• Finite selected poses and required images<br/>• P7 evidence controls scoring eligibility"]:::note
+  stage_7_note -.-> stage_7
+  stage_6 --> stage_7
+  stage_8[/"Final output bundle"/]:::process
+  stage_8_note["Files, metadata & downstream use<br/>• Selected-frame NPZ / JSON; P1–P10 JPG<br/>• Frame evidence, timing and batch status<br/>• Validation audits files; scoring is external"]:::note
+  stage_8_note -.-> stage_8
+  stage_7 --> stage_8
+  classDef process fill:#fff,stroke:#111,stroke-width:2px,color:#111
+  classDef note fill:#fff,stroke:#305575,stroke-width:2px,stroke-dasharray:8 5,color:#111

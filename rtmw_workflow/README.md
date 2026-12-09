@@ -70,6 +70,7 @@ Windows CPU 使用 `mmcv-lite`。`official.py` 仅加载该模型需要的官方
 | `wholebody.json` | 模型版本、坐标说明、检测框、裁剪恢复记录与缺失统计 |
 | `swingtrace_detections.json` | 三类原始检测框、置信度、球手关联结果、框中心代理点及缺失原因 |
 | `frame_evidence.json` | P1–P10 实际来源、规则说明、三类选中框、杆身代理倾角、杆头与球距离、P7 诊断 |
+| `downswing_criteria.json` | P5 区间与代表帧、P6 观测/估计状态、下肢启动和手臂连接补充分；无标定平面与杆面几何时对应项目为 null |
 | `rtmw_2d.mp4` | 完整 133 点二维骨架叠加视频 |
 | `P1.jpg` … `P10.jpg` | 原有流程的二维人体与球杆关键帧 |
 | `ten_frames.jpg` | 十帧总览 |
@@ -90,6 +91,8 @@ Windows CPU 使用 `mmcv-lite`。`official.py` 仅加载该模型需要的官方
 渲染时逐帧叠加 SwingTrace 的全部原始检测框：青色 `shaft`、紫色 `head`、绿色 `hands/grip`，标签附检测置信度。显示于 `rtmw_2d.mp4`、三维对照视频的原画面侧、P1–P10 图片及十帧总览。漏检类别不画框，不沿用上一帧结果；原始框可能包含未被球手关联选中的候选，选帧采用的关联结果仍以 JSON 为准。渲染复用保存/缓存的检测结果，不重新运行模型。
 
 原流程若明确报告 `no_corroborated_wrist_rise_and_return`，工作流将该视频记为失败，保留原流程诊断，不导出可信十帧清单。`validation.json` 的 `validation_status` 区分文件/阶段审计是否通过；`batch_summary.json` 中程序执行成功不代表人工确认动作正确。
+
+P7 以接触证据为评分门槛：未捕获接触候选时，保留 `P7 approx.` 和前后帧区间，`impact_assessment.scoring_eligible=false`。评分器不输出 P7 姿态分及完整总分，其他位置只给部分评分；审计单独标记 `incomplete_impact_not_captured`。详见 [P7 接触规则](P7_CONTACT_RULES.md)。
 
 批处理中单段失败会保留诊断并继续处理其余视频。退出码 0 表示全部成功，2 表示部分失败，1 表示初始化失败。不完整或骨架缺失的视频不会绕过原质量检查；缺少合法十帧时不生成伪造的完整结果。
 

@@ -1,0 +1,39 @@
+---
+config:
+  themeVariables:
+    fontSize: 22px
+---
+flowchart TB
+  stage_1[("Source video")]:::process
+  stage_1_note["Dataset & input metadata<br/>• Decoded frames, source index and image size<br/>• Monotonic timestamps; nominal FPS retained<br/>• Optional golfer box; heavy model by default"]:::note
+  stage_1_note -.-> stage_1
+  stage_2["Automated<br/>body inference"]:::process
+  stage_2_note["Code, models & tools<br/>• MediaPipe PoseLandmarker VIDEO mode<br/>• Candidate selection and golfer continuity<br/>• Full-frame pass + optional enlarged ROI pass<br/>• Native GHUM world coordinates; no 3D lifter"]:::note
+  stage_2_note -.-> stage_2
+  stage_1 --> stage_2
+  stage_3[/"Preliminary<br/>body trajectories"/]:::process
+  stage_3_note["Intermediate results & metadata<br/>• 33 native landmarks → subset of 23<br/>• Image / world tracks, visibility and presence<br/>• Found flags, candidate counts and crop source"]:::note
+  stage_3_note -.-> stage_3
+  stage_2 --> stage_3
+  stage_4["Trajectory cleaning"]:::process
+  stage_4_note["Processing methods<br/>• Presence gate; short-gap filling; smoothing<br/>• 3D bone normalization; hip-centred metres<br/>• Preserve observed and filled data separately"]:::note
+  stage_4_note -.-> stage_4
+  stage_3 --> stage_4
+  stage_5{"Swing coverage<br/>and P1–P10 selection"}:::process
+  stage_5_note["Selection rules & evidence limits<br/>• Hands, arm elevation and ordered events<br/>• P7 is a lowest-hands proxy after the top<br/>• P2 / P6 / P8 use arm-based proxies<br/>• Coverage failure keeps an error summary"]:::note
+  stage_5_note -.-> stage_5
+  stage_4 --> stage_5
+  stage_6[/"Saved trajectories<br/>and visualizations"/]:::process
+  stage_6_note["Results & provenance<br/>• *_pose.npz: raw image/world + cleaned arrays<br/>• *_pose.json: selection, missingness or error<br/>• Skeleton video and available selected stills"]:::note
+  stage_6_note -.-> stage_6
+  stage_5 --> stage_6
+  stage_7{"Selection<br/>available?"}:::process
+  stage_7_note["Export condition<br/>• Success → position indices and times_ms<br/>• Failure → retain artifacts, then raise error<br/>• No ball-contact eligibility gate"]:::note
+  stage_7_note -.-> stage_7
+  stage_6 --> stage_7
+  stage_8[/"Final body-only outputs"/]:::process
+  stage_8_note["Files & downstream scope<br/>• identified_frames.json on successful selection<br/>• Workflow-local run directory and selected JPGs<br/>• No selected-frame NPZ or public score command"]:::note
+  stage_8_note -.-> stage_8
+  stage_7 --> stage_8
+  classDef process fill:#fff,stroke:#111,stroke-width:2px,color:#111
+  classDef note fill:#fff,stroke:#305575,stroke-width:2px,stroke-dasharray:8 5,color:#111

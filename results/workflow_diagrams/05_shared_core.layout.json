@@ -1,0 +1,706 @@
+{
+  "width": 1560,
+  "height": 2241,
+  "direction": "top-to-bottom",
+  "body_font": 22,
+  "title_font": 26,
+  "nodes": 8,
+  "edges": 15,
+  "source_nodes": 24,
+  "source_edges": 28,
+  "node_edge_collisions": 0,
+  "stages": [
+    {
+      "title": "Swing2D input",
+      "shape": "cylinder",
+      "side": "right",
+      "category": "Data & input metadata",
+      "notes": [
+        "Points, valid / filled masks, boxes and scores",
+        "YOLO26n / GolfPose / RTMW backend outputs",
+        "Optional reviewed positions and ball spot"
+      ],
+      "members": [
+        "input"
+      ],
+      "id": "stage_1",
+      "main_lines": [
+        "Swing2D input"
+      ],
+      "note_lines": [
+        [
+          "Data & input metadata",
+          true
+        ],
+        [
+          "\u2022 Points, valid / filled masks, boxes and",
+          false
+        ],
+        [
+          "  scores",
+          false
+        ],
+        [
+          "\u2022 YOLO26n / GolfPose / RTMW backend",
+          false
+        ],
+        [
+          "  outputs",
+          false
+        ],
+        [
+          "\u2022 Optional reviewed positions and ball spot",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 88,
+      "cy": 289.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 245.0,
+        "width": 400,
+        "height": 88,
+        "note_x": 1050,
+        "note_y": 185.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "Trajectory preparation",
+      "shape": "process",
+      "side": "left",
+      "category": "Code & processing methods",
+      "notes": [
+        "Adapt point count; trim absent outro",
+        "Fill short gaps; smooth; infer view / handedness",
+        "Track club with confidence and wrist anchors"
+      ],
+      "members": [
+        "adapt",
+        "raw",
+        "filled",
+        "view",
+        "club"
+      ],
+      "id": "stage_2",
+      "main_lines": [
+        "Trajectory preparation"
+      ],
+      "note_lines": [
+        [
+          "Code & processing methods",
+          true
+        ],
+        [
+          "\u2022 Adapt point count; trim absent outro",
+          false
+        ],
+        [
+          "\u2022 Fill short gaps; smooth; infer view /",
+          false
+        ],
+        [
+          "  handedness",
+          false
+        ],
+        [
+          "\u2022 Track club with confidence and wrist",
+          false
+        ],
+        [
+          "  anchors",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 88,
+      "cy": 543.0,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 499.0,
+        "width": 400,
+        "height": 88,
+        "note_x": 40,
+        "note_y": 439.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "Preliminary anchors\nand contact evidence",
+      "shape": "output",
+      "side": "right",
+      "category": "Intermediate results & metadata",
+      "notes": [
+        "P1 / P4 anchors and bounded P7 search",
+        "Independent ball presence and club proximity",
+        "Save contact bracket before 3D lifting"
+      ],
+      "members": [
+        "anchors",
+        "ball",
+        "contact",
+        "bracket"
+      ],
+      "id": "stage_3",
+      "main_lines": [
+        "Preliminary anchors",
+        "and contact evidence"
+      ],
+      "note_lines": [
+        [
+          "Intermediate results & metadata",
+          true
+        ],
+        [
+          "\u2022 P1 / P4 anchors and bounded P7 search",
+          false
+        ],
+        [
+          "\u2022 Independent ball presence and club",
+          false
+        ],
+        [
+          "  proximity",
+          false
+        ],
+        [
+          "\u2022 Save contact bracket before 3D lifting",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 114,
+      "cy": 782.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 725.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 693.0,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Evidence and\nquality checks",
+      "shape": "diamond",
+      "side": "left",
+      "category": "Review & failure conditions",
+      "notes": [
+        "Reviewed positions override automatic anchors",
+        "Check early-swing coverage and skeleton loss",
+        "Failure preserves available diagnostics"
+      ],
+      "members": [
+        "review",
+        "coverage",
+        "bad"
+      ],
+      "id": "stage_4",
+      "main_lines": [
+        "Evidence and",
+        "quality checks"
+      ],
+      "note_lines": [
+        [
+          "Review & failure conditions",
+          true
+        ],
+        [
+          "\u2022 Reviewed positions override automatic",
+          false
+        ],
+        [
+          "  anchors",
+          false
+        ],
+        [
+          "\u2022 Check early-swing coverage and skeleton",
+          false
+        ],
+        [
+          "  loss",
+          false
+        ],
+        [
+          "\u2022 Failure preserves available diagnostics",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 184,
+      "cy": 1022.0,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 930.0,
+        "width": 400,
+        "height": 184,
+        "note_x": 40,
+        "note_y": 918.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "3D reconstruction\nand refinement",
+      "shape": "process",
+      "side": "right",
+      "category": "Models & processing methods",
+      "notes": [
+        "Virtual-canvas normalization",
+        "MixSTE2 temporal lifting with mirror averaging",
+        "Club geometry refinement; retain before/after"
+      ],
+      "members": [
+        "normalize",
+        "lift",
+        "refine"
+      ],
+      "id": "stage_5",
+      "main_lines": [
+        "3D reconstruction",
+        "and refinement"
+      ],
+      "note_lines": [
+        [
+          "Models & processing methods",
+          true
+        ],
+        [
+          "\u2022 Virtual-canvas normalization",
+          false
+        ],
+        [
+          "\u2022 MixSTE2 temporal lifting with mirror",
+          false
+        ],
+        [
+          "  averaging",
+          false
+        ],
+        [
+          "\u2022 Club geometry refinement; retain",
+          false
+        ],
+        [
+          "  before/after",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 114,
+      "cy": 1276.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1219.0,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 1172.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "P1\u2013P10 results",
+      "shape": "output",
+      "side": "left",
+      "category": "Selection & result metadata",
+      "notes": [
+        "Initial rule candidates + joint dynamic program",
+        "Retain rule results when joint selection fails",
+        "Persist full sequences, stills and 3D panels"
+      ],
+      "members": [
+        "rules",
+        "dp",
+        "fallback",
+        "save"
+      ],
+      "id": "stage_6",
+      "main_lines": [
+        "P1\u2013P10 results"
+      ],
+      "note_lines": [
+        [
+          "Selection & result metadata",
+          true
+        ],
+        [
+          "\u2022 Initial rule candidates + joint dynamic",
+          false
+        ],
+        [
+          "  program",
+          false
+        ],
+        [
+          "\u2022 Retain rule results when joint selection",
+          false
+        ],
+        [
+          "  fails",
+          false
+        ],
+        [
+          "\u2022 Persist full sequences, stills and 3D panels",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 88,
+      "cy": 1530.0,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 1486.0,
+        "width": 400,
+        "height": 88,
+        "note_x": 40,
+        "note_y": 1426.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "Export and\nimpact assessment",
+      "shape": "diamond",
+      "side": "right",
+      "category": "Validation & analysis",
+      "notes": [
+        "Ten ordered indices, finite 3D and images",
+        "P7 eligibility from contact / review metadata",
+        "Legacy eligibility may remain unverified"
+      ],
+      "members": [
+        "export",
+        "eligibility"
+      ],
+      "id": "stage_7",
+      "main_lines": [
+        "Export and",
+        "impact assessment"
+      ],
+      "note_lines": [
+        [
+          "Validation & analysis",
+          true
+        ],
+        [
+          "\u2022 Ten ordered indices, finite 3D and images",
+          false
+        ],
+        [
+          "\u2022 P7 eligibility from contact / review",
+          false
+        ],
+        [
+          "  metadata",
+          false
+        ],
+        [
+          "\u2022 Legacy eligibility may remain unverified",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 184,
+      "cy": 1772.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1680.0,
+        "width": 400,
+        "height": 184,
+        "note_x": 1050,
+        "note_y": 1682.5,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Final selected bundle",
+      "shape": "output",
+      "side": "right",
+      "category": "Files & optional comparison",
+      "notes": [
+        "identified_frames.npz / JSON + provenance",
+        "Explicit downstream posture comparison only",
+        "Ineligible P7 \u2192 partial score; pose_score=None"
+      ],
+      "members": [
+        "bundle",
+        "score"
+      ],
+      "id": "stage_8",
+      "main_lines": [
+        "Final selected bundle"
+      ],
+      "note_lines": [
+        [
+          "Files & optional comparison",
+          true
+        ],
+        [
+          "\u2022 identified_frames.npz / JSON +",
+          false
+        ],
+        [
+          "  provenance",
+          false
+        ],
+        [
+          "\u2022 Explicit downstream posture comparison",
+          false
+        ],
+        [
+          "  only",
+          false
+        ],
+        [
+          "\u2022 Ineligible P7 \u2192 partial score;",
+          false
+        ],
+        [
+          "  pose_score=None",
+          false
+        ]
+      ],
+      "note_height": 237,
+      "main_height": 88,
+      "cy": 2028.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1984.5,
+        "width": 400,
+        "height": 88,
+        "note_x": 1050,
+        "note_y": 1910.0,
+        "note_width": 470,
+        "note_height": 237
+      }
+    }
+  ],
+  "routes": [
+    {
+      "a": "stage_1_note",
+      "b": "stage_1",
+      "points": [
+        [
+          1050,
+          289.0
+        ],
+        [
+          980.0,
+          289.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_1",
+      "b": "stage_2",
+      "points": [
+        [
+          780,
+          333.0
+        ],
+        [
+          780,
+          499.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_2_note",
+      "b": "stage_2",
+      "points": [
+        [
+          510,
+          543.0
+        ],
+        [
+          580.0,
+          543.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_2",
+      "b": "stage_3",
+      "points": [
+        [
+          780,
+          587.0
+        ],
+        [
+          780,
+          725.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_3_note",
+      "b": "stage_3",
+      "points": [
+        [
+          1050,
+          782.5
+        ],
+        [
+          970.0,
+          782.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_3",
+      "b": "stage_4",
+      "points": [
+        [
+          780,
+          839.5
+        ],
+        [
+          780,
+          930.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_4_note",
+      "b": "stage_4",
+      "points": [
+        [
+          510,
+          1022.0
+        ],
+        [
+          580.0,
+          1022.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_4",
+      "b": "stage_5",
+      "points": [
+        [
+          780,
+          1114.0
+        ],
+        [
+          780,
+          1219.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_5_note",
+      "b": "stage_5",
+      "points": [
+        [
+          1050,
+          1276.0
+        ],
+        [
+          980.0,
+          1276.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_5",
+      "b": "stage_6",
+      "points": [
+        [
+          780,
+          1333.0
+        ],
+        [
+          780,
+          1486.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_6_note",
+      "b": "stage_6",
+      "points": [
+        [
+          510,
+          1530.0
+        ],
+        [
+          580.0,
+          1530.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_6",
+      "b": "stage_7",
+      "points": [
+        [
+          780,
+          1574.0
+        ],
+        [
+          780,
+          1680.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_7_note",
+      "b": "stage_7",
+      "points": [
+        [
+          1050,
+          1772.0
+        ],
+        [
+          980.0,
+          1772.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_7",
+      "b": "stage_8",
+      "points": [
+        [
+          780,
+          1864.0
+        ],
+        [
+          780,
+          1984.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_8_note",
+      "b": "stage_8",
+      "points": [
+        [
+          1050,
+          2028.5
+        ],
+        [
+          970.0,
+          2028.5
+        ]
+      ]
+    }
+  ]
+}

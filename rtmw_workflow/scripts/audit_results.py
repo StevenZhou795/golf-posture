@@ -30,6 +30,10 @@ def audit(root):
                     issues.append('Invalid or negative timestamps')
         if result['status'] == 'success':
             summary = json.loads(next(folder.glob('*_3d.json')).read_text(encoding='utf-8'))
+            from golf_workflows.impact_evidence import assess_impact
+            row['impact_assessment'] = assess_impact(summary)
+            row['assessment_status'] = ('incomplete_impact_not_captured'
+                if row['impact_assessment']['scoring_eligible'] is False else 'legacy_or_contact_candidate')
             fallback = summary.get('phase_detection', {}).get('fallback')
             if fallback == 'no_corroborated_wrist_rise_and_return':
                 issues.append('Untrusted P1-P10: ' + fallback)

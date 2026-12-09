@@ -1,0 +1,35 @@
+---
+config:
+  themeVariables:
+    fontSize: 22px
+---
+flowchart TB
+  stage_1[("Reference sheets<br/>and saved video bundle")]:::process
+  stage_1_note["Datasets & metadata<br/>• One reference JPG sheet for each P1–P10<br/>• Saved identified_frames.npz + matching JSON<br/>• Reference / score are separate commands"]:::note
+  stage_1_note -.-> stage_1
+  stage_2["Automated<br/>reference construction"]:::process
+  stage_2_note["Code, models & tools<br/>• Crop panels and infer view-specific poses<br/>• MixSTE2 still lifting; align whole-body views<br/>• Club overlay is a visualization branch"]:::note
+  stage_2_note -.-> stage_2
+  stage_1 --> stage_2
+  stage_3[/"Preliminary<br/>reference poses"/]:::process
+  stage_3_note["Intermediate results & metadata<br/>• joints.npz stores numerical reference_3d<br/>• Reference and overlay JPGs show visualizations<br/>• Reference poses are not independent GT"]:::note
+  stage_3_note -.-> stage_3
+  stage_2 --> stage_3
+  stage_4{"Reference and<br/>video validation"}:::process
+  stage_4_note["Validation & evidence checks<br/>• Validate ten finite references and images<br/>• Validate saved video poses and matching indices<br/>• Assess P7 eligibility; skip if ineligible"]:::note
+  stage_4_note -.-> stage_4
+  stage_3 --> stage_4
+  stage_5[/"Matched<br/>P1–P10 pose pairs"/]:::process
+  stage_5_note["Prepared comparison data<br/>• Pair each video stage with its reference stage<br/>• Normalize poses and lead-side handling<br/>• Yaw alignment for comparison visualization"]:::note
+  stage_5_note -.-> stage_5
+  stage_4 --> stage_5
+  stage_6{"Posture evaluation<br/>and analysis"}:::process
+  stage_6_note["Methods & interpretation<br/>• 14 angle features and available-feature means<br/>• Report complete or partial posture similarity<br/>• No calibrated accuracy or pass/fail threshold"]:::note
+  stage_6_note -.-> stage_6
+  stage_5 --> stage_6
+  stage_7[/"Final score outputs"/]:::process
+  stage_7_note["Files, metadata & provenance<br/>• score.json and per-position comparison JPGs<br/>• Feature scores, coverage and impact state<br/>• workflow.json and latest-score manifest"]:::note
+  stage_7_note -.-> stage_7
+  stage_6 --> stage_7
+  classDef process fill:#fff,stroke:#111,stroke-width:2px,color:#111
+  classDef note fill:#fff,stroke:#305575,stroke-width:2px,stroke-dasharray:8 5,color:#111

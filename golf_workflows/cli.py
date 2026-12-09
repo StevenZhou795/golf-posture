@@ -115,6 +115,8 @@ def export_identified_frames(folder):
         raise ValueError('Video run must contain exactly one *_3d.npz file')
     summary_path = arrays[0].with_suffix('.json')
     summary = read_json(summary_path)
+    from golf_workflows.impact_evidence import assess_impact
+    impact = assess_impact(summary)
     indices = [frame_of(summary, key) for key in POSITIONS]
     with np.load(arrays[0]) as data:
         poses = data['keypoints_3d']
@@ -151,6 +153,8 @@ def export_identified_frames(folder):
             raise ValueError(f'Missing selected source image: {key}')
         evidence = str(bundle['club_evidence'][POSITIONS.index(key)]) if 'club_evidence' in bundle else None
         title = key.upper() + (' (club inferred)' if evidence == 'shaft_fallback' else '')
+        if key == 'p7' and impact['scoring_eligible'] is False:
+            title += ' (approx. - not scored)'
         save_still(pose, folder / f'{key.upper()}_3d.jpg', title, show_club=evidence != 'none')
     np.savez_compressed(folder / 'identified_frames.npz', positions=np.array(POSITIONS),
                         source_frame_indices=np.array(indices), joints=joints, keypoints_3d=selected,
@@ -165,6 +169,8 @@ def export_identified_frames(folder):
                     frames=[dict(position=key, frame_index=frame, image=f'{key.upper()}.jpg',
                                  pose_image=f'{key.upper()}_3d.jpg') for key,frame in zip(POSITIONS,indices)],
                     coordinates='identified_frames.npz')
+    manifest['impact_assessment'] = impact
+    manifest['impact_contact'] = summary.get('impact_contact')
     if 'club_landmark_confidence' in bundle:
         manifest['club_landmarks'] = [str(name) for name in joints[17:]]
         manifest['club_landmark_confidence'] = 'identified_frames.npz:club_landmark_confidence'
@@ -230,6 +236,7 @@ def video(args):
                    '--club-pose-backend', getattr(args, 'club_pose_backend', 'vitpose-huge'),
                    '--club-crop-backend', getattr(args, 'club_crop_backend', 'official-yolox-2cls'),
                    '--pose-cpu-threads', str(args.pose_cpu_threads),
+                   '--device', getattr(args, 'device', 'cpu'),
                    '--handedness', args.handedness, '--view', args.view]
         if not args.no_club_refinement:
             command.append('--club-refinement')
@@ -278,6 +285,9 @@ def load_identified_frames(folder):
     summary = dict(positions={key:i for i,key in enumerate(POSITIONS)},
                    source_frame_indices=dict(zip(POSITIONS,source_indices)),
                    lead_side=manifest.get('lead_side'), handedness=manifest.get('handedness'))
+    summary['impact_assessment'] = manifest.get('impact_assessment')
+    summary['impact_contact'] = manifest.get('impact_contact')
+    summary['pose_backend'] = manifest.get('pose_backend')
     return dict(folder=folder, summary=summary, poses=poses)
 
 
@@ -340,6 +350,7 @@ def main(argv=None):
                                       else ('segmentation','official-yolox-2cls')),
                              default='official-yolox-2cls')
         command.add_argument('--pose-cpu-threads',type=int,default=8)
+        command.add_argument('--device',choices=('cpu','cuda'),default='cpu')
     for command in (ref,vid,scoring):
         command.add_argument('--output-dir',type=Path)
     args = parser.parse_args(argv)

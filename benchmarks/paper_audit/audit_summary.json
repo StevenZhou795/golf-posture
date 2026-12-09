@@ -1,0 +1,73 @@
+{
+  "source_files": 29,
+  "exact_unique_files": 23,
+  "exact_duplicate_groups": [
+    [
+      "pro_refs/001.mp4",
+      "pro_refs/006.mp4"
+    ],
+    [
+      "user_swings/1785642572528296000_swing.mov",
+      "user_swings/1785642665848083000_swing.mov",
+      "user_swings/1785648136831667000_swing.mp4",
+      "user_swings/1785648274128019000_swing.mp4"
+    ],
+    [
+      "user_swings/1785648997934879000_swing.mp4",
+      "user_swings/1787044930565515000_swing.mp4",
+      "user_swings/1787048162743920000_swing.mp4"
+    ]
+  ],
+  "sources_by_directory": {
+    "pro_refs": 21,
+    "user_swings": 8
+  },
+  "total_reported_frames": 8664,
+  "label_clips_registered": 5,
+  "label_clips_nonempty": 4,
+  "label_events": 13,
+  "labels_by_event": {
+    "p1": 3,
+    "p2": 3,
+    "p7": 1,
+    "p8": 2,
+    "p9": 2,
+    "p10": 1,
+    "p5": 1
+  },
+  "historical_saved_position_coverage": {
+    "yolo": [
+      "008",
+      "009",
+      "010",
+      "w01",
+      "w03"
+    ],
+    "golfpose": [
+      "005",
+      "010",
+      "w09"
+    ],
+    "blazepose": [
+      "005",
+      "006",
+      "008"
+    ],
+    "rtmw_2d_swingtrace": [
+      "005",
+      "007",
+      "008",
+      "010",
+      "w03",
+      "w07"
+    ]
+  },
+  "common_clips_all_four": [],
+  "caveats": [
+    "Coverage means saved predictions/program success, not verified correct output.",
+    "Historical runs differ in code, model, ROI, devices and manual intervention.",
+    "Exact hashes do not detect recompressed or trimmed copies of the same swing.",
+    "FPS and duration are decoder metadata, not physical capture rates or VFR audit.",
+    "CSV semantic categories are intentionally blank pending human source review."
+  ]
+}

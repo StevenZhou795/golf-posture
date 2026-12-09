@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .venv_blazepose/
 .tmp/
+/tmp/
 venv/
 .env
 .env.*
@@ -20,6 +21,10 @@ outputs/
 *.ts
 /golfpose_checkpoints/
 /models/
+
+# Datasets and external benchmark downloads (ignores datasets/external and any new datasets; previously tracked small golf-club-seg files remain untouched unless untracked).
+/datasets/
+/benchmarks/external_eval/data/
 
 # Ultralytics may download this text encoder beside the project.
 mobileclip2_b.ts

@@ -1,0 +1,719 @@
+{
+  "width": 1560,
+  "height": 2362,
+  "direction": "top-to-bottom",
+  "body_font": 22,
+  "title_font": 26,
+  "nodes": 8,
+  "edges": 15,
+  "source_nodes": 22,
+  "source_edges": 26,
+  "node_edge_collisions": 0,
+  "stages": [
+    {
+      "title": "Source video",
+      "shape": "cylinder",
+      "side": "right",
+      "category": "Dataset & input metadata",
+      "notes": [
+        "Decoded frames, source index and image size",
+        "Monotonic timestamps; nominal FPS retained",
+        "Optional golfer box; heavy model by default"
+      ],
+      "members": [
+        "source"
+      ],
+      "id": "stage_1",
+      "main_lines": [
+        "Source video"
+      ],
+      "note_lines": [
+        [
+          "Dataset & input metadata",
+          true
+        ],
+        [
+          "\u2022 Decoded frames, source index and image",
+          false
+        ],
+        [
+          "  size",
+          false
+        ],
+        [
+          "\u2022 Monotonic timestamps; nominal FPS",
+          false
+        ],
+        [
+          "  retained",
+          false
+        ],
+        [
+          "\u2022 Optional golfer box; heavy model by",
+          false
+        ],
+        [
+          "  default",
+          false
+        ]
+      ],
+      "note_height": 237,
+      "main_height": 88,
+      "cy": 303.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 259.5,
+        "width": 400,
+        "height": 88,
+        "note_x": 1050,
+        "note_y": 185.0,
+        "note_width": 470,
+        "note_height": 237
+      }
+    },
+    {
+      "title": "Automated\nbody inference",
+      "shape": "process",
+      "side": "left",
+      "category": "Code, models & tools",
+      "notes": [
+        "MediaPipe PoseLandmarker VIDEO mode",
+        "Candidate selection and golfer continuity",
+        "Full-frame pass + optional enlarged ROI pass",
+        "Native GHUM world coordinates; no 3D lifter"
+      ],
+      "members": [
+        "entry",
+        "pass1",
+        "choose",
+        "roi",
+        "pass2",
+        "merge",
+        "miss",
+        "skip"
+      ],
+      "id": "stage_2",
+      "main_lines": [
+        "Automated",
+        "body inference"
+      ],
+      "note_lines": [
+        [
+          "Code, models & tools",
+          true
+        ],
+        [
+          "\u2022 MediaPipe PoseLandmarker VIDEO mode",
+          false
+        ],
+        [
+          "\u2022 Candidate selection and golfer continuity",
+          false
+        ],
+        [
+          "\u2022 Full-frame pass + optional enlarged ROI",
+          false
+        ],
+        [
+          "  pass",
+          false
+        ],
+        [
+          "\u2022 Native GHUM world coordinates; no 3D",
+          false
+        ],
+        [
+          "  lifter",
+          false
+        ]
+      ],
+      "note_height": 237,
+      "main_height": 114,
+      "cy": 586.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 529.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 40,
+        "note_y": 468.0,
+        "note_width": 470,
+        "note_height": 237
+      }
+    },
+    {
+      "title": "Preliminary\nbody trajectories",
+      "shape": "output",
+      "side": "right",
+      "category": "Intermediate results & metadata",
+      "notes": [
+        "33 native landmarks \u2192 subset of 23",
+        "Image / world tracks, visibility and presence",
+        "Found flags, candidate counts and crop source"
+      ],
+      "members": [
+        "raw"
+      ],
+      "id": "stage_3",
+      "main_lines": [
+        "Preliminary",
+        "body trajectories"
+      ],
+      "note_lines": [
+        [
+          "Intermediate results & metadata",
+          true
+        ],
+        [
+          "\u2022 33 native landmarks \u2192 subset of 23",
+          false
+        ],
+        [
+          "\u2022 Image / world tracks, visibility and",
+          false
+        ],
+        [
+          "  presence",
+          false
+        ],
+        [
+          "\u2022 Found flags, candidate counts and crop",
+          false
+        ],
+        [
+          "  source",
+          false
+        ]
+      ],
+      "note_height": 208,
+      "main_height": 114,
+      "cy": 855.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 798.0,
+        "width": 400,
+        "height": 114,
+        "note_x": 1050,
+        "note_y": 751.0,
+        "note_width": 470,
+        "note_height": 208
+      }
+    },
+    {
+      "title": "Trajectory cleaning",
+      "shape": "process",
+      "side": "left",
+      "category": "Processing methods",
+      "notes": [
+        "Presence gate; short-gap filling; smoothing",
+        "3D bone normalization; hip-centred metres",
+        "Preserve observed and filled data separately"
+      ],
+      "members": [
+        "2d",
+        "3d"
+      ],
+      "id": "stage_4",
+      "main_lines": [
+        "Trajectory cleaning"
+      ],
+      "note_lines": [
+        [
+          "Processing methods",
+          true
+        ],
+        [
+          "\u2022 Presence gate; short-gap filling;",
+          false
+        ],
+        [
+          "  smoothing",
+          false
+        ],
+        [
+          "\u2022 3D bone normalization; hip-centred",
+          false
+        ],
+        [
+          "  metres",
+          false
+        ],
+        [
+          "\u2022 Preserve observed and filled data",
+          false
+        ],
+        [
+          "  separately",
+          false
+        ]
+      ],
+      "note_height": 237,
+      "main_height": 88,
+      "cy": 1123.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 1079.5,
+        "width": 400,
+        "height": 88,
+        "note_x": 40,
+        "note_y": 1005.0,
+        "note_width": 470,
+        "note_height": 237
+      }
+    },
+    {
+      "title": "Swing coverage\nand P1\u2013P10 selection",
+      "shape": "diamond",
+      "side": "right",
+      "category": "Selection rules & evidence limits",
+      "notes": [
+        "Hands, arm elevation and ordered events",
+        "P7 is a lowest-hands proxy after the top",
+        "P2 / P6 / P8 use arm-based proxies",
+        "Coverage failure keeps an error summary"
+      ],
+      "members": [
+        "signals",
+        "p7",
+        "arm",
+        "finish",
+        "fail"
+      ],
+      "id": "stage_5",
+      "main_lines": [
+        "Swing coverage",
+        "and P1\u2013P10 selection"
+      ],
+      "note_lines": [
+        [
+          "Selection rules & evidence limits",
+          true
+        ],
+        [
+          "\u2022 Hands, arm elevation and ordered events",
+          false
+        ],
+        [
+          "\u2022 P7 is a lowest-hands proxy after the top",
+          false
+        ],
+        [
+          "\u2022 P2 / P6 / P8 use arm-based proxies",
+          false
+        ],
+        [
+          "\u2022 Coverage failure keeps an error summary",
+          false
+        ]
+      ],
+      "note_height": 179,
+      "main_height": 184,
+      "cy": 1380.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1288.0,
+        "width": 400,
+        "height": 184,
+        "note_x": 1050,
+        "note_y": 1290.5,
+        "note_width": 470,
+        "note_height": 179
+      }
+    },
+    {
+      "title": "Saved trajectories\nand visualizations",
+      "shape": "output",
+      "side": "left",
+      "category": "Results & provenance",
+      "notes": [
+        "*_pose.npz: raw image/world + cleaned arrays",
+        "*_pose.json: selection, missingness or error",
+        "Skeleton video and available selected stills"
+      ],
+      "members": [
+        "save",
+        "render",
+        "summary"
+      ],
+      "id": "stage_6",
+      "main_lines": [
+        "Saved trajectories",
+        "and visualizations"
+      ],
+      "note_lines": [
+        [
+          "Results & provenance",
+          true
+        ],
+        [
+          "\u2022 *_pose.npz: raw image/world + cleaned",
+          false
+        ],
+        [
+          "  arrays",
+          false
+        ],
+        [
+          "\u2022 *_pose.json: selection, missingness or",
+          false
+        ],
+        [
+          "  error",
+          false
+        ],
+        [
+          "\u2022 Skeleton video and available selected",
+          false
+        ],
+        [
+          "  stills",
+          false
+        ]
+      ],
+      "note_height": 237,
+      "main_height": 114,
+      "cy": 1636.5,
+      "note_x": 40,
+      "layout": {
+        "x": 580.0,
+        "y": 1579.5,
+        "width": 400,
+        "height": 114,
+        "note_x": 40,
+        "note_y": 1518.0,
+        "note_width": 470,
+        "note_height": 237
+      }
+    },
+    {
+      "title": "Selection\navailable?",
+      "shape": "diamond",
+      "side": "right",
+      "category": "Export condition",
+      "notes": [
+        "Success \u2192 position indices and times_ms",
+        "Failure \u2192 retain artifacts, then raise error",
+        "No ball-contact eligibility gate"
+      ],
+      "members": [
+        "export"
+      ],
+      "id": "stage_7",
+      "main_lines": [
+        "Selection",
+        "available?"
+      ],
+      "note_lines": [
+        [
+          "Export condition",
+          true
+        ],
+        [
+          "\u2022 Success \u2192 position indices and times_ms",
+          false
+        ],
+        [
+          "\u2022 Failure \u2192 retain artifacts, then raise error",
+          false
+        ],
+        [
+          "\u2022 No ball-contact eligibility gate",
+          false
+        ]
+      ],
+      "note_height": 150,
+      "main_height": 184,
+      "cy": 1893.0,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 1801.0,
+        "width": 400,
+        "height": 184,
+        "note_x": 1050,
+        "note_y": 1818.0,
+        "note_width": 470,
+        "note_height": 150
+      }
+    },
+    {
+      "title": "Final body-only outputs",
+      "shape": "output",
+      "side": "right",
+      "category": "Files & downstream scope",
+      "notes": [
+        "identified_frames.json on successful selection",
+        "Workflow-local run directory and selected JPGs",
+        "No selected-frame NPZ or public score command"
+      ],
+      "members": [
+        "done"
+      ],
+      "id": "stage_8",
+      "main_lines": [
+        "Final body-only outputs"
+      ],
+      "note_lines": [
+        [
+          "Files & downstream scope",
+          true
+        ],
+        [
+          "\u2022 identified_frames.json on successful",
+          false
+        ],
+        [
+          "  selection",
+          false
+        ],
+        [
+          "\u2022 Workflow-local run directory and",
+          false
+        ],
+        [
+          "  selected JPGs",
+          false
+        ],
+        [
+          "\u2022 No selected-frame NPZ or public score",
+          false
+        ],
+        [
+          "  command",
+          false
+        ]
+      ],
+      "note_height": 237,
+      "main_height": 88,
+      "cy": 2149.5,
+      "note_x": 1050,
+      "layout": {
+        "x": 580.0,
+        "y": 2105.5,
+        "width": 400,
+        "height": 88,
+        "note_x": 1050,
+        "note_y": 2031.0,
+        "note_width": 470,
+        "note_height": 237
+      }
+    }
+  ],
+  "routes": [
+    {
+      "a": "stage_1_note",
+      "b": "stage_1",
+      "points": [
+        [
+          1050,
+          303.5
+        ],
+        [
+          980.0,
+          303.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_1",
+      "b": "stage_2",
+      "points": [
+        [
+          780,
+          347.5
+        ],
+        [
+          780,
+          529.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_2_note",
+      "b": "stage_2",
+      "points": [
+        [
+          510,
+          586.5
+        ],
+        [
+          580.0,
+          586.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_2",
+      "b": "stage_3",
+      "points": [
+        [
+          780,
+          643.5
+        ],
+        [
+          780,
+          798.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_3_note",
+      "b": "stage_3",
+      "points": [
+        [
+          1050,
+          855.0
+        ],
+        [
+          970.0,
+          855.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_3",
+      "b": "stage_4",
+      "points": [
+        [
+          780,
+          912.0
+        ],
+        [
+          780,
+          1079.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_4_note",
+      "b": "stage_4",
+      "points": [
+        [
+          510,
+          1123.5
+        ],
+        [
+          580.0,
+          1123.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_4",
+      "b": "stage_5",
+      "points": [
+        [
+          780,
+          1167.5
+        ],
+        [
+          780,
+          1288.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_5_note",
+      "b": "stage_5",
+      "points": [
+        [
+          1050,
+          1380.0
+        ],
+        [
+          980.0,
+          1380.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_5",
+      "b": "stage_6",
+      "points": [
+        [
+          780,
+          1472.0
+        ],
+        [
+          780,
+          1579.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_6_note",
+      "b": "stage_6",
+      "points": [
+        [
+          510,
+          1636.5
+        ],
+        [
+          580.0,
+          1636.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_6",
+      "b": "stage_7",
+      "points": [
+        [
+          780,
+          1693.5
+        ],
+        [
+          780,
+          1801.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_7_note",
+      "b": "stage_7",
+      "points": [
+        [
+          1050,
+          1893.0
+        ],
+        [
+          980.0,
+          1893.0
+        ]
+      ]
+    },
+    {
+      "a": "stage_7",
+      "b": "stage_8",
+      "points": [
+        [
+          780,
+          1985.0
+        ],
+        [
+          780,
+          2105.5
+        ]
+      ]
+    },
+    {
+      "a": "stage_8_note",
+      "b": "stage_8",
+      "points": [
+        [
+          1050,
+          2149.5
+        ],
+        [
+          970.0,
+          2149.5
+        ]
+      ]
+    }
+  ]
+}

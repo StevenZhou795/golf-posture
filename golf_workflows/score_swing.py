@@ -266,7 +266,12 @@ def score_user(user: dict, standards: list[dict]) -> dict:
     checklist = criteria()
     positions = {}
     parameter_scores = []
+    from golf_workflows.impact_evidence import assess_impact
+    impact = assess_impact(user['summary'])
     for key in POSITIONS:
+        if key == 'p7' and impact['scoring_eligible'] is False:
+            positions[key] = None
+            continue
         details = {}
         values = []
         for spec in checklist[key]:
@@ -279,7 +284,9 @@ def score_user(user: dict, standards: list[dict]) -> dict:
         positions[key] = None if not values else {"score": round(float(np.mean(values)), 1), "parameters": details}
     total = None if not parameter_scores else round(float(np.mean(parameter_scores)), 1)
     return {
-        "pose_score": total,
+        "pose_score": None if impact['scoring_eligible'] is False else total,
+        "partial_pose_score": total if impact['scoring_eligible'] is False else None,
+        "impact_assessment": impact,
         "weight": "equal",
         "positions": positions,
         "path_score": path_score(user, standards),

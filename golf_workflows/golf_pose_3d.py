@@ -497,7 +497,7 @@ def golf_canvas(swing: Swing2D) -> tuple[np.ndarray, dict]:
     return normalized.astype(np.float32), params
 
 
-def load_lifter(checkpoint: Path) -> torch.nn.Module:
+def load_lifter(checkpoint: Path, device: str = "cpu") -> torch.nn.Module:
     if not checkpoint.is_file():
         raise SystemExit(
             f"GolfPose checkpoint not found: {checkpoint}\n"
@@ -528,7 +528,7 @@ def load_lifter(checkpoint: Path) -> torch.nn.Module:
     )
     model.load_state_dict(state, strict=True)
     model.checkpoint_path = checkpoint
-    return model.eval()
+    return model.eval().to(device)
 
 
 def swap_sides(tensor: torch.Tensor) -> torch.Tensor:
@@ -542,8 +542,12 @@ def lift_window(model: torch.nn.Module, window: np.ndarray) -> np.ndarray:
     inputs = torch.from_numpy(window[None])
     mirrored = swap_sides(inputs)
     mirrored[..., 0] *= -1
+    batch = torch.cat([inputs, mirrored])
+    param = next(model.parameters(), None)
+    if param is not None and not hasattr(model, "before_lift"):
+        batch = batch.to(param.device)
     with torch.inference_mode():
-        predicted = model(torch.cat([inputs, mirrored]))
+        predicted = model(batch).cpu()
     unmirrored = predicted[1:2].clone()
     unmirrored[..., 0] *= -1
     unmirrored = swap_sides(unmirrored)
@@ -958,13 +962,18 @@ def contact_frame(swing: Swing2D, ball_xy: list[float] | None, window: tuple[int
 
     1. Ball departure: the ball was at its spot and, from some frame on, never
        is again. At contact the clubhead covers the ball, so the contact frame is
-       that first missing frame or the one before; the clubhead nearer the ball
-       decides between them.
-    2. Otherwise the clubhead nearest the ball (within `max_distance`).
+       that first missing frame or the one before; only a directly observed
+       near-ball clubhead plus a sustained ball transition qualifies for scoring.
+    2. Otherwise the clubhead nearest the ball (within `max_distance`) is an
+       unconfirmed display candidate, never evidence of captured contact.
     The clubhead is the detected hosel, or the tracked hosel plus
     `tracked_penalty` pixels where the club was not detected (blur at impact).
     """
-    details: dict = {"window": list(window)}
+    # max_distance is a broad search radius (0.6 torso), not proof of contact.
+    contact_radius = .2 * max_distance  # 0.12 torso; positional proxy tolerance.
+    details: dict = {"window": list(window), "validation_version": 2,
+                    "contact_captured": False, "contact_status": "unconfirmed",
+                    "contact_tolerance_px": round(contact_radius, 2)}
     if ball_xy is None:
         return None, None, details
     ball = np.asarray(ball_xy, dtype=np.float64)
@@ -994,10 +1003,19 @@ def contact_frame(swing: Swing2D, ball_xy: list[float] | None, window: tuple[int
         if departure is not None and departure <= upper and all(not presence[f] for f in checked if f >= departure):
             options = [f for f in (departure - 1, departure) if lower <= f <= upper]
             best = min(options, key=lambda f: distances[f][0])
+            stable = (all(presence.get(f) is True for f in (departure - 2, departure - 1))
+                      and all(presence.get(f) is False for f in (departure, departure + 1)))
+            near = [f for f in options if distances[f][1] == 'detected'
+                    and distances[f][0] <= contact_radius]
+            if near:
+                best = min(near, key=lambda f: distances[f][0])
+            captured = bool(near and stable)
             details.update(ball_departure_frame=int(departure),
                            ball_presence={str(f): bool(v) for f, v in presence.items()},
                            contact_between=[int(departure - 1), int(departure)],
-                           contact_captured=bool(distances[best][0] <= max_distance))
+                           stable_ball_transition=stable, contact_captured=captured,
+                           contact_status='observed_contact_candidate' if captured else 'bracketed_between_frames',
+                           clubhead_unconfirmed=not captured)
             if distances[best][0] <= max_distance:
                 return int(best), "ball_departure", details
             # Blurred or misdetected club at impact: extrapolate the approach seen
@@ -1006,7 +1024,12 @@ def contact_frame(swing: Swing2D, ball_xy: list[float] | None, window: tuple[int
             reach = approach_time(distances, options[0], APPROACH_NEAR * max_distance) if len(options) == 2 else None
             if reach is not None:
                 details["clubhead_reaches_ball_at"] = round(reach, 2)
-                return int(min(departure, max(options[0], round(reach)))), "ball_departure", details
+                if options[0] <= reach <= departure:
+                    details['approach_within_contact_interval'] = True
+                    return int(round(reach)), "ball_departure", details
+                # An extrapolation outside the ball-departure bracket conflicts
+                # with the image evidence; clipping it back invents precision.
+                details['approach_within_contact_interval'] = False
             return int(options[0]), "ball_departure", details
         details["ball_presence"] = {str(f): bool(v) for f, v in presence.items()}
     frame, (distance, kind) = min(distances.items(), key=lambda item: item[1][0])
@@ -1067,7 +1090,7 @@ def clubhead_motion(video: Path, between: list[int], reference: int, spot: list[
 
 
 def save_contact_bracket(video: Path, between: list[int], spot: list[float], scale_px: float,
-                         path: Path, chosen: int | None = None) -> dict:
+                         path: Path, chosen: int | None = None, captured: bool = False) -> dict:
     """Side-by-side crop of the last ball-at-rest frame and the first ball-gone frame.
 
     Also measures the real time between them from the container timestamps:
@@ -1090,7 +1113,8 @@ def save_contact_bracket(video: Path, between: list[int], spot: list[float], sca
                 crop = frame[top:y + half, left:x + half].copy()
                 cv2.circle(crop, (x - left, y - top), max(6, int(round(BALL_SPOT_RADIUS * scale_px))), (0, 255, 255), 2)
                 label = "ball at rest" if frame_index == before else "ball gone"
-                outlined_text(crop, f"{frame_index} {label}{'  = P7' if frame_index == chosen else ''}",
+                tag = ('  P7 candidate' if captured else '  P7 approx.') if frame_index == chosen else ''
+                outlined_text(crop, f"{frame_index} {label}{tag}",
                               (8, 28), 0.7)
                 crops[frame_index] = crop
     finally:
@@ -1151,6 +1175,7 @@ def save_position_stills(
     phases,
     ball_xy: list[float] | None,
     frame_overlay=None,
+    impact_contact=None,
 ) -> list[str]:
     wanted: dict[int, list[str]] = {}
     for key, frame in positions.items():
@@ -1178,6 +1203,10 @@ def save_position_stills(
             for key in wanted[frame_index]:
                 labeled = image.copy()
                 outlined_text(labeled, f"{key.upper()} {POSITION_NAMES[key]}", (16, labeled.shape[0] - 24), 0.8)
+                if key == 'p7' and impact_contact and not impact_contact.get('contact_captured'):
+                    interval = impact_contact.get('contact_between')
+                    tag = f'P7 approx. contact frames {interval}' if interval else 'P7 approx. contact unconfirmed'
+                    outlined_text(labeled, tag, (16, 36), 0.7)
                 draw_ball(labeled, ball_xy)
                 if frame_overlay is not None:
                     frame_overlay(labeled, frame_index)
@@ -1473,7 +1502,8 @@ def process(
             if contact.get("contact_between") and spot is not None:
                 folder.mkdir(parents=True, exist_ok=True)
                 bracket = save_contact_bracket(video, contact["contact_between"], spot, scale_px,
-                                               folder / "P7_contact.jpg", chosen=frame)
+                                               folder / "P7_contact.jpg", chosen=frame,
+                                               captured=contact['contact_captured'])
                 contact["bracket"] = bracket
                 if not contact["contact_captured"]:
                     before, after = contact["contact_between"]
@@ -1481,9 +1511,9 @@ def process(
                     dropped = bracket.get("dropped_frames", 0)
                     print(f"WARNING: contact falls between frames {before} (ball at rest) and {after} "
                           f"(ball gone){'' if gap is None else f', {gap:.0f} ms apart'}"
-                          f"{f', {dropped} dropped frame(s)' if dropped else ''}; the clubhead is on the ball "
-                          f"in neither. The video does not contain the contact instant; P7 shows frame "
-                          f"{frame}. See P7_contact.jpg.", flush=True)
+                          f"{f', {dropped} dropped frame(s)' if dropped else ''}; contact is unconfirmed "
+                          f"in both frames. P7 shows approximate frame {frame} and is ineligible for impact "
+                          f"posture scoring. See P7_contact.jpg.", flush=True)
             if frame is not None:
                 phases,phase_diagnostics=detect_refined_phases(swing.points,swing.valid,phase_inputs,swing.fps,
                                                               club_confidence,frame,source)
@@ -1577,7 +1607,8 @@ def process(
     arrays = folder / f"{video.stem}_3d.npz"
     summary = folder / f"{video.stem}_3d.json"
     written = render_video(video, swing, poses, saved, still, phases, ball["p1_xy"], frame_overlay=frame_overlay)
-    stills = save_position_stills(video, swing, checkpoints, folder, phases, ball["p1_xy"], frame_overlay=frame_overlay)
+    stills = save_position_stills(video, swing, checkpoints, folder, phases, ball["p1_xy"],
+                                 frame_overlay=frame_overlay, impact_contact=contact)
 
     np.savez_compressed(
         arrays,
@@ -1657,6 +1688,7 @@ def process(
                 },
                 "body_fusion": swing.body_fusion,
                 "checkpoint_selection": {"method": "reviewed_indices_reused" if reviewed_positions is not None else "automatic",
+                                         "downswing_identification": selection.get("downswing_identification"),
                                          "selector": selection.get("method"),
                                          "position_confidence": selection.get("confidence"),
                                          "subframe_frames": selection.get("subframe"),
@@ -1734,6 +1766,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--lifter", choices=("17+2", "17+5"), default="17+2")
     parser.add_argument("--pose-backend", choices=("yolo26n-pose", "vitpose-huge", "golfpose-golfer-vitpose-huge"), default="yolo26n-pose")
     parser.add_argument("--pose-cpu-threads", type=int, default=4)
+    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     parser.add_argument("--golfer-box", type=float, nargs=4, metavar=('X1', 'Y1', 'X2', 'Y2'),
                         help="Golfer ROI in original-frame pixels, used where the GolfPose detector misses "
                              "(joint ViTPose, or YOLO26n with the YOLOX body crop). Overrides the automatic ROI.")
@@ -1798,9 +1831,12 @@ def main(argv: list[str] | None = None) -> None:
     else:
         videos = [resolve_video(args.video)]
 
-    lifter = load_lifter(CHECKPOINT_22 if args.lifter == "17+5" else CHECKPOINT)
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA requested but torch.cuda.is_available() is False")
+    print(f"Inference device: {args.device} (FP32)", flush=True)
+    lifter = load_lifter(CHECKPOINT_22 if args.lifter == "17+5" else CHECKPOINT, device=args.device)
     from golf_workflows.vitpose_tracking import load_pose_backend
-    pose_model = load_pose_backend(args.pose_backend, cpu_threads=args.pose_cpu_threads)
+    pose_model = load_pose_backend(args.pose_backend, cpu_threads=args.pose_cpu_threads, device=args.device)
     if args.golfer_box is not None:
         from golf_workflows.golfer_vitpose import validate_golfer_box
         try:
@@ -1808,14 +1844,17 @@ def main(argv: list[str] | None = None) -> None:
         except ValueError as exc:
             parser.error(str(exc))
     club_model = YOLO(str(MODEL_PATH)) if needs_segmentation else None
+    if club_model is not None:
+        club_model.to(args.device)
+        club_model.overrides.update(device=args.device, half=False)
     from golf_workflows.club_vitpose import load_club_pose_backend
     try:
-        club_pose_model = pose_model if joint_pose else load_club_pose_backend(args.club_pose_backend)
+        club_pose_model = pose_model if joint_pose else load_club_pose_backend(args.club_pose_backend, device=args.device)
     except FileNotFoundError as exc:
         parser.error(str(exc))
     from golf_workflows.official_yolox import load_club_crop_backend
     try:
-        club_crop_model = None if joint_pose else load_club_crop_backend(args.club_crop_backend)
+        club_crop_model = None if joint_pose else load_club_crop_backend(args.club_crop_backend, device=args.device)
     except FileNotFoundError as exc:
         parser.error(str(exc))
     if args.pose_backend == 'yolo26n-pose' and club_crop_model is not None:
@@ -1825,17 +1864,25 @@ def main(argv: list[str] | None = None) -> None:
     if BALL_MODEL.is_file():
         ball_model = YOLOE(str(BALL_MODEL))
         ball_model.set_classes(["golf ball"])
+        ball_model.to(args.device)
+        ball_model.overrides.update(device=args.device, half=False)
     wrists = WristFallback() if args.mediapipe_wrists else None
     roi_model = None
     from golf_workflows.golfer_roi import POSE_WEIGHTS
     if roi_capable and args.golfer_box is None and not args.no_auto_golfer_box:
         roi_model = pose_model.pose_model if hasattr(pose_model, "pose_model") else YOLO(str(POSE_WEIGHTS))
+        roi_model.to(args.device)
+        roi_model.overrides.update(device=args.device, half=False)
     if joint_pose and not args.no_body_fusion and POSE_WEIGHTS.is_file():
         pose_model.body_fallback_model = roi_model or YOLO(str(POSE_WEIGHTS))
+        pose_model.body_fallback_model.to(args.device)
+        pose_model.body_fallback_model.overrides.update(device=args.device, half=False)
         pose_model.metadata["body_fusion"] = "yolo26n-pose where ViTPose < 0.3 and YOLO26n >= 0.5"
     club_mask_model = None
     if args.club_refinement and not args.no_club_mask and MODEL_PATH.is_file():
         club_mask_model = club_model or YOLO(str(MODEL_PATH))
+        club_mask_model.to(args.device)
+        club_mask_model.overrides.update(device=args.device, half=False)
     try:
         for video in videos:
             if joint_pose:

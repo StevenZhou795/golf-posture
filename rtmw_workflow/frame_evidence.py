@@ -6,8 +6,8 @@ RULES = {
     'p2': '上杆段杆身接近水平；缺少可信杆身方向时明确标记前导臂进度回退。',
     'p3': '上杆段前导臂经过水平；人体依据，球杆框仅为辅助证据。',
     'p4': '上杆顶点：球杆方向反转与手腕高点互证；无法互证时记录原回退来源。',
-    'p5': '下杆段前导臂经过水平；人体依据，球杆框仅为辅助证据。',
-    'p6': '下杆段杆身接近水平；缺少可信杆身方向时明确标记前导臂进度回退。',
+    'p5': 'P5 为 P4 至 P6 的早期下杆区间；单帧取前导臂向下经过水平。下肢启动、杆身平面与手臂连接为独立质量补充项。',
+    'p6': 'P5 后、P7 前杆身接近地面平行；缺测或不满足水平容差时仅为估计检查点，杆面开闭需独立观测。',
     'p7': '限定下杆窗口内，球离开放置点及杆头接近球互证；只有放置位置不能证明触球。',
     'p8': '击球后双臂伸展窗口内杆身接近水平；缺少可信方向时记录前导臂进度回退。',
     'p9': '送杆段手臂经过水平；人体依据，球杆框仅为辅助证据。',
@@ -41,6 +41,8 @@ def evidence_for_frame(position, source, observation, summary):
         ball_placement_source=ball.get('source', 'yoloe' if spot is not None else 'unavailable'),
         head_centre_to_ball_px=distance, head_box_to_ball_px=edge_distance,
         impact_diagnostics=summary.get('impact_contact') if position == 'p7' else None,
+        downswing_identification=((summary.get('checkpoint_selection') or {}).get('downswing_identification')
+                                  if position in ('p5', 'p6') else None),
         caveat='Raw detector evidence precedes track rejection. Bounding-box confidence is not landmark accuracy; proximity alone does not confirm contact.')
 
 

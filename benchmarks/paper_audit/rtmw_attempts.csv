@@ -1,0 +1,24 @@
+﻿batch,clip_id,pose_backend,club_backend,status,seconds,error,pose_device,club_device,output,code_version_verified,impact_status,impact_scoring_eligible
+20261110_160914_649759,005,,,success,3556.58,,,cpu,J:\Golf_Posture\rtmw_workflow\outputs\20261110_160914_649759\005,False,legacy_unverified,
+20261111_151438_630820,005,,swingtrace-yolo11m,success,638.88,,cpu,cpu,J:\Golf_Posture\rtmw_workflow\outputs\20261111_151438_630820\005,False,legacy_unverified,
+20261111_154909_546446,008,,swingtrace-yolo11m,success,334.83,,cpu,cpu,J:\Golf_Posture\rtmw_workflow\outputs\20261111_154909_546446\008,False,legacy_unverified,
+20261111_162017_138561,008,rtmw-x-2d,swingtrace-yolo11m,success,400.41,,cpu,cpu,J:\Golf_Posture\rtmw_workflow\outputs\20261111_162017_138561\008,False,legacy_unverified,
+20261111_163948_992230,005,rtmw-x-2d,swingtrace-yolo11m,success,939.88,,cpu,cpu,J:\Golf_Posture\rtmw_workflow\outputs\20261111_163948_992230\005,False,legacy_unverified,
+20261112_103540_117830,005,rtmw-x-2d,swingtrace-yolo11m,success,791.53,,cpu,cpu,J:\Golf_Posture\rtmw_workflow\outputs\20261112_103540_117830\005,False,legacy_unverified,
+20261112_164846_282477,008,rtmw-x-2d,swingtrace-yolo11m,success,387.2,,cpu,cpu,J:\Golf_Posture\rtmw_workflow\outputs\20261112_164846_282477\008,False,legacy_unverified,
+20261112_170139_978359,w07,rtmw-x-2d,swingtrace-yolo11m,failed,19.03,Untrusted P1-P10: original detector reports no_corroborated_wrist_rise_and_return,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261112_170139_978359\w07,False,,
+20261112_170413_908542,005,rtmw-x-2d,swingtrace-yolo11m,success,206.76,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261112_170413_908542\005,False,legacy_unverified,
+20261112_170947_686203,w07,rtmw-x-2d,swingtrace-yolo11m,failed,18.61,Untrusted P1-P10: original detector reports no_corroborated_wrist_rise_and_return,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261112_170947_686203\w07,False,,
+20261112_171313_100180,w07,rtmw-x-2d,swingtrace-yolo11m,success,23.26,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261112_171313_100180\w07,False,legacy_unverified,
+20261113_143548_004755,w07,rtmw-x-2d,swingtrace-yolo11m,success,24.46,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261113_143548_004755\w07,False,legacy_unverified,
+20261113_144425_116500,w03,rtmw-x-2d,swingtrace-yolo11m,success,22.58,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261113_144425_116500\w03,False,legacy_unverified,
+20261113_145419_693452,w03,rtmw-x-2d,swingtrace-yolo11m,success,22.72,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261113_145419_693452\w03,False,bracketed_between_frames,False
+20261113_150320_085302,010,rtmw-x-2d,swingtrace-yolo11m,success,86.14,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261113_150320_085302\010,False,bracketed_between_frames,False
+20261113_150813_447446,007,rtmw-x-2d,swingtrace-yolo11m,success,184.41,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261113_150813_447446\007,False,unconfirmed,False
+20261113_151410_625911,009,rtmw-x-2d,swingtrace-yolo11m,failed,130.56,"The clip starts at or after the top of the backswing: the hands are highest on frame 3 and only fall afterwards (lowest on frame 135). Address, P2 and P3 are not in the video, so P1-P10 cannot be identified. Use a clip that starts before the takeaway, or supply --positions-json.",cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\20261113_151410_625911\009,False,,
+benchmark_005_gpu_fp32,005,,,success,907.95,,cuda,cuda,J:\Golf_Posture\rtmw_workflow\outputs\benchmark_005_gpu_fp32\005,False,legacy_unverified,
+validation_005_cuda,005,,,success,1168.46,,,cuda,J:\Golf_Posture\rtmw_workflow\outputs\validation_005_cuda\005,False,legacy_unverified,
+validation_batch_20261111,w03,,,success,131.64,,,cuda,J:\Golf_Posture\rtmw_workflow\outputs\validation_batch_20261111\w03,False,legacy_unverified,
+validation_batch_20261111,w09,,,success,111.04,,,cuda,J:\Golf_Posture\rtmw_workflow\outputs\validation_batch_20261111\w09,False,legacy_unverified,
+validation_batch_20261111,008,,,success,662.7,,,cuda,J:\Golf_Posture\rtmw_workflow\outputs\validation_batch_20261111\008,False,legacy_unverified,
+validation_batch_20261111,009,,,failed,1114.06,"The clip starts at or after the top of the backswing: the hands are highest on frame 0 and only fall afterwards (lowest on frame 137). Address, P2 and P3 are not in the video, so P1-P10 cannot be identified. Use a clip that starts before the takeaway, or supply --positions-json.",,cuda,J:\Golf_Posture\rtmw_workflow\outputs\validation_batch_20261111\009,False,,

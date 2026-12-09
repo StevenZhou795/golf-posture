@@ -113,7 +113,7 @@ class ViTPoseHuge(nn.Module):
         return self.head(self.backbone(image))
 
 
-def load_checkpoint(path=CHECKPOINT, keypoints=17):
+def load_checkpoint(path=CHECKPOINT, keypoints=17, device="cpu"):
     import builtins
     import zipfile
     from numpy._core import multiarray
@@ -134,7 +134,7 @@ def load_checkpoint(path=CHECKPOINT, keypoints=17):
         model = ViTPoseHuge(keypoints, position_tokens, retained_cls_token)
     model.load_state_dict(state, strict=True, assign=True)
     model.source_config = data.get("meta", {}).get("cfg", "")
-    return model.eval()
+    return model.eval().to(device)
 
 
 def crop_person(frame, box):
@@ -179,14 +179,14 @@ def select_golfer(boxes, previous=None):
 
 
 class ViTPoseTracking:
-    def __init__(self, detector):
+    def __init__(self, detector, device="cpu"):
         self.detector = detector
-        self.model = load_checkpoint()
+        self.model = load_checkpoint(device=device)
         self.metadata = {"pose_backend":"vitpose-huge", "pose_checkpoint":str(CHECKPOINT.relative_to(ROOT)),
                          "person_detector":"yolo26n-pose.pt", "input_size_hw":[256,192],
                          "decoder":"UDPHeatmap + DARK refinement", "flip_test":True,
                          "video_association":"box IoU >= 0.1, otherwise largest golfer",
-                         "strict_parameter_load":True}
+                         "strict_parameter_load":True, "inference_device":str(device)}
 
     @property
     def predictor(self):
@@ -204,7 +204,8 @@ class ViTPoseTracking:
         start = perf_counter()
         image, center, scale, matrix = crop_person(frame,box)
         # Batch the original and mirror; all stochastic training layers are disabled.
-        output = self.model(torch.cat((image,image.flip(-1))))
+        batch = torch.cat((image,image.flip(-1))).to(next(self.model.parameters()).device)
+        output = self.model(batch)
         heatmap = (output[0] + output[1].flip(-1)[COCO_FLIP]) / 2
         xy, conf = decode_heatmaps(heatmap.cpu().numpy(),center,scale)
         keypoints = np.concatenate((xy,conf[:,None]),axis=1)[None]
@@ -227,23 +228,25 @@ class ViTPoseTracking:
         return generated if stream else list(generated)
 
 
-def load_pose_backend(backend="yolo26n-pose", cpu_threads=4):
+def load_pose_backend(backend="yolo26n-pose", cpu_threads=4, device="cpu"):
     if cpu_threads < 1:
         raise ValueError("cpu_threads must be positive")
     torch.set_num_threads(cpu_threads)
     if backend == "golfpose-golfer-vitpose-huge":
         from golf_workflows.golfer_vitpose import GolferViTPose
-        return GolferViTPose(cpu_threads=cpu_threads)
+        return GolferViTPose(cpu_threads=cpu_threads, device=device)
     from ultralytics import YOLO
     detector = YOLO(str(ROOT/"yolo26n-pose.pt"))
+    detector.to(device)
+    detector.overrides.update(device=device, half=False)
     if backend == "vitpose-huge":
         if cpu_threads < 1:
             raise ValueError("cpu_threads must be positive")
         torch.set_num_threads(cpu_threads)
-        model = ViTPoseTracking(detector)
+        model = ViTPoseTracking(detector, device=device)
         model.metadata["cpu_threads"] = cpu_threads
         return model
     if backend != "yolo26n-pose":
         raise ValueError(f"Unknown pose backend: {backend}")
-    detector.metadata = {"pose_backend":backend,"pose_checkpoint":"yolo26n-pose.pt","person_detector":"yolo26n-pose.pt"}
+    detector.metadata = {"pose_backend":backend,"pose_checkpoint":"yolo26n-pose.pt","person_detector":"yolo26n-pose.pt","inference_device":str(device)}
     return detector
