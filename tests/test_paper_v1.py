@@ -12,6 +12,7 @@ import numpy as np
 from benchmarks.external_eval.prepare import read_csv, write_csv
 from benchmarks.paper_v1 import EVENTS_10
 from benchmarks.paper_v1.adjudicate import run_adjudication
+from benchmarks.paper_v1.blind_annotator_web import BlindAnnotationStore
 from benchmarks.paper_v1.evaluate_p1_p10_t6 import evaluate_p1_p10_t6
 from benchmarks.paper_v1.prepare_local import prepare_local_dataset
 
@@ -357,6 +358,124 @@ class PaperV1Tests(unittest.TestCase):
             p7_gt = read_csv(res2["p7_gt"])
             self.assertEqual(len(p7_gt), 1)
             self.assertEqual((p7_gt[0]["bracket_lo"], p7_gt[0]["bracket_hi"], p7_gt[0]["adjudicated"]), ("26", "27", "true"))
+
+    def test_blind_annotator_store_isolation_validation_and_manifest_guard(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            ts_path = base / "timestamps" / "c1.csv"
+            ts_path.parent.mkdir(parents=True, exist_ok=True)
+            _write_ts(ts_path, n_frames=50, step_ms=33.333)
+            vid_path = base / "c1.mp4"
+            _make_dummy_video(vid_path, n_frames=50)
+
+            write_csv(
+                base / "manifest.csv",
+                [
+                    {
+                        "clip_id": "c1",
+                        "swing_id": "local_c1",
+                        "source_group": "c1",
+                        "golfer_id": "unknown",
+                        "session_id": "unknown",
+                        "original_source_id": "pro_refs",
+                        "path": str(vid_path),
+                        "sha256": "deadbeef1234",
+                        "split": "development_retrospective",
+                        "complete_swing": "requires_review",
+                        "view": "requires_review",
+                        "handedness": "requires_review",
+                        "people": "requires_review",
+                        "occlusion": "requires_review",
+                        "blur": "requires_review",
+                        "body_height_px": "",
+                        "impact_observability": "requires_review",
+                        "development_exposure": "dev_reviewed",
+                        "data_available": "true",
+                        "timestamp_path": str(ts_path),
+                        "expected_frames": "50",
+                        "width": "64",
+                        "height": "64",
+                        "fps_nominal": "30.0",
+                        "timestamp_anomaly": "none",
+                        "duplicate_count": "1",
+                        "notes": "",
+                    }
+                ],
+            )
+            ann_dir = base / "annotations"
+            ann_dir.mkdir(parents=True, exist_ok=True)
+            for ann in ("A", "B"):
+                write_csv(
+                    ann_dir / f"annotator_{ann}_events.csv",
+                    [
+                        {
+                            "swing_id": "local_c1",
+                            "clip_id": "c1",
+                            "event": ev,
+                            "annotator_id": f"annotator_{ann}",
+                            "status": "",
+                            "frame_lo": "",
+                            "frame_hi": "",
+                            "uncertainty_reason": "",
+                            "notes": "",
+                        }
+                        for ev in EVENTS_10
+                    ],
+                )
+                write_csv(
+                    ann_dir / f"annotator_{ann}_p7.csv",
+                    [
+                        {
+                            "swing_id": "local_c1",
+                            "clip_id": "c1",
+                            "annotator_id": f"annotator_{ann}",
+                            "gt_p7_status": "",
+                            "bracket_lo": "",
+                            "bracket_hi": "",
+                            "ball_visible_at_p1": "",
+                            "notes": "",
+                        }
+                    ],
+                )
+
+            store = BlindAnnotationStore(base)
+            # 1. Valid A save & strict isolation from B
+            valid_events = [
+                {"event": ev, "status": "visible", "frame_lo": str(2 + i * 4), "frame_hi": str(2 + i * 4), "notes": ""}
+                for i, ev in enumerate(EVENTS_10)
+            ]
+            res = store.save_annotations(
+                "A",
+                "c1",
+                valid_events,
+                {"gt_p7_status": "captured_candidate", "bracket_lo": "26", "bracket_hi": "26", "ball_visible_at_p1": "true"},
+            )
+            self.assertTrue(res["ok"])
+            b_data = store.get_clip_data("B", "c1")
+            self.assertTrue(all(r["status"] == "" for r in b_data["events"]))
+
+            # 2. Non-monotonic rejection leaves A CSV unchanged
+            bad_events = list(valid_events)
+            bad_events[1] = {"event": "p2", "status": "visible", "frame_lo": "1", "frame_hi": "1", "notes": ""}
+            with self.assertRaises(ValueError):
+                store.save_annotations("A", "c1", bad_events, {"gt_p7_status": "captured_candidate", "bracket_lo": "26", "bracket_hi": "26"})
+            a_after = store.get_clip_data("A", "c1")
+            self.assertEqual(a_after["events"][1]["frame_lo"], "6")
+
+            # 3. Manifest edit preserves read-only sha256 & blocks overwriting dev_reviewed
+            with self.assertRaises(ValueError):
+                store.save_manifest("A", "c1", {"development_exposure": "unreviewed"})
+            store.save_manifest("A", "c1", {"sha256": "hacked", "view": "face_on", "complete_swing": "true"})
+            m_row = store.get_clip_data("A", "c1")["manifest"]
+            self.assertEqual(m_row["sha256"], "deadbeef1234")
+            self.assertEqual(m_row["view"], "face_on")
+
+            # 4. B cannot edit manifest; lock_annotator blocks other annotator
+            with self.assertRaises(PermissionError):
+                store.save_manifest("B", "c1", {"view": "oblique"})
+            locked = BlindAnnotationStore(base, lock_annotator="B")
+            with self.assertRaises(PermissionError):
+                locked.list_clips("A")
 
 
 if __name__ == "__main__":

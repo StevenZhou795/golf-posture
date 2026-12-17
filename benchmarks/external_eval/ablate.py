@@ -12,10 +12,77 @@ from golf_workflows.position_selection import ground_roll, level_poses, select_p
 from golf_workflows.swing_phases import detect_refined_phases
 
 from .evaluate import number, summarize
-from .prepare import EVENTS, read_csv, write_csv
+from .prepare import EVENTS, ROOT, read_csv, write_csv
 from .report_p0 import DYNAMIC_EVENTS, _paired_ci_for, _summarize_subset
 
 IMAGE_P7_SOURCES = {"clubhead_at_ball", "ball_departure", "tracked_clubhead_at_ball"}
+
+
+def compute_p7_change_breakdown(
+    full_p7_rows: list[dict],
+    no_img_p7_rows: list[dict],
+    triggered_swings: set[str],
+) -> list[dict]:
+    """Compute per-swing improve/worsen/unchanged counts for P7 image correction."""
+    full_by_sid = {r["swing_id"]: r for r in full_p7_rows if r.get("event") == "p7"}
+    no_by_sid = {r["swing_id"]: r for r in no_img_p7_rows if r.get("event") == "p7"}
+
+    def _summarize_group(scope_name: str, sids: list[str]) -> dict:
+        changed = unchanged = improved = worsened = same_err_changed = 0
+        gained_pce1 = lost_pce1 = gained_pce2 = lost_pce2 = 0
+        deltas: list[float] = []
+        for sid in sids:
+            rf = full_by_sid[sid]
+            rn = no_by_sid[sid]
+            pf, pn = rf.get("predicted_frame"), rn.get("predicted_frame")
+            ef, en = rf.get("error_frames"), rn.get("error_frames")
+            if pf != pn:
+                changed += 1
+            else:
+                unchanged += 1
+            if ef is not None and en is not None:
+                delta = float(ef) - float(en)
+                deltas.append(delta)
+                if ef < en:
+                    improved += 1
+                elif ef > en:
+                    worsened += 1
+                elif pf != pn:
+                    same_err_changed += 1
+                f_hit1, n_hit1 = ef <= 1, en <= 1
+                f_hit2, n_hit2 = ef <= 2, en <= 2
+                if f_hit1 and not n_hit1:
+                    gained_pce1 += 1
+                elif n_hit1 and not f_hit1:
+                    lost_pce1 += 1
+                if f_hit2 and not n_hit2:
+                    gained_pce2 += 1
+                elif n_hit2 and not f_hit2:
+                    lost_pce2 += 1
+        return {
+            "scope": scope_name,
+            "n_swings": len(sids),
+            "n_frame_changed": changed,
+            "n_frame_unchanged": unchanged,
+            "improved_count": improved,
+            "worsened_count": worsened,
+            "changed_same_error_count": same_err_changed,
+            "gained_pce1": gained_pce1,
+            "lost_pce1": lost_pce1,
+            "gained_pce2": gained_pce2,
+            "lost_pce2": lost_pce2,
+            "mean_error_delta": float(np.mean(deltas)) if deltas else "",
+            "median_error_delta": float(np.median(deltas)) if deltas else "",
+            "max_improvement_frames": float(-min(deltas)) if deltas else "",
+            "max_worsening_frames": float(max(deltas)) if deltas else "",
+        }
+
+    trig_sorted = sorted(s for s in triggered_swings if s in full_by_sid and s in no_by_sid)
+    changed_sorted = [s for s in trig_sorted if full_by_sid[s].get("predicted_frame") != no_by_sid[s].get("predicted_frame")]
+    return [
+        _summarize_group("triggered_subset", trig_sorted),
+        _summarize_group("frame_changed_only", changed_sorted),
+    ]
 
 
 def _score_variant(
@@ -299,6 +366,17 @@ def run_ablations(
     subset_path = out_dir / "T5_p7_image_correction_subset.csv"
     write_csv(subset_path, subset_rows)
 
+    for r in all_rows:
+        r["p7_image_triggered"] = r["swing_id"] in image_p7_swings
+    preds_path = out_dir / "T5_ablation_predictions.csv"
+    write_csv(preds_path, all_rows)
+
+    full_p7_rows = [r for r in all_rows if r["workflow_id"] == "full" and r["event"] == "p7"]
+    no_img_p7_rows = [r for r in all_rows if r["workflow_id"] == "no_image_p7_correction" and r["event"] == "p7"]
+    breakdown_rows = compute_p7_change_breakdown(full_p7_rows, no_img_p7_rows, image_p7_swings)
+    breakdown_path = out_dir / "T5_p7_change_breakdown.csv"
+    write_csv(breakdown_path, breakdown_rows)
+
     cfg_path = out_dir / "T5_ablations_config.json"
     cfg_path.write_text(
         json.dumps(
@@ -322,6 +400,8 @@ def run_ablations(
     return {
         "summary": summary_path,
         "p7_subset": subset_path,
+        "predictions": preds_path,
+        "p7_change_breakdown": breakdown_path,
         "config": cfg_path,
     }
 
@@ -329,9 +409,9 @@ def run_ablations(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run P0-2 T5 ablations over frozen GolfDB official_1 RTMW runs")
     parser.add_argument("--runs", type=Path, default=Path(r"E:\Golf_Posture_runs\golfdb_split1_v2"))
-    parser.add_argument("--manifest", type=Path, default=Path("runs/external_eval/golfdb_split1_v2_tables/manifest.frozen.csv"))
-    parser.add_argument("--gt", type=Path, default=Path("benchmarks/external_eval/data/golfdb/events_gt.csv"))
-    parser.add_argument("--out", type=Path, default=Path("runs/external_eval/golfdb_split1_v2_tables"))
+    parser.add_argument("--manifest", type=Path, default=ROOT / "runs" / "external_eval" / "golfdb_split1_v2_tables" / "manifest.frozen.csv")
+    parser.add_argument("--gt", type=Path, default=ROOT / "benchmarks" / "external_eval" / "data" / "golfdb" / "events_gt.csv")
+    parser.add_argument("--out", type=Path, default=ROOT / "runs" / "external_eval" / "golfdb_split1_v2_tables")
     args = parser.parse_args()
     outputs = run_ablations(args.runs, args.manifest, args.gt, args.out)
     for k, v in outputs.items():

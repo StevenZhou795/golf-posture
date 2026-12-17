@@ -141,5 +141,30 @@ class ExternalEvaluationTests(unittest.TestCase):
         self.assertEqual(pos_indep['p4'], 20)
         self.assertEqual(pos_indep['p7'], 30)
 
+    def test_p7_change_breakdown_counts(self):
+        from benchmarks.external_eval.ablate import compute_p7_change_breakdown
+        full_rows = [
+            {'swing_id': 's1', 'event': 'p7', 'predicted_frame': 20, 'error_frames': 0.0},  # improved: 3 -> 0 (gained @1, @2)
+            {'swing_id': 's2', 'event': 'p7', 'predicted_frame': 22, 'error_frames': 4.0},  # worsened: 1 -> 4 (lost @1, @2)
+            {'swing_id': 's3', 'event': 'p7', 'predicted_frame': 25, 'error_frames': 1.0},  # changed frame, same error: 1 -> 1
+            {'swing_id': 's4', 'event': 'p7', 'predicted_frame': 30, 'error_frames': 1.0},  # unchanged frame
+            {'swing_id': 's5', 'event': 'p7', 'predicted_frame': 40, 'error_frames': 0.0},  # not triggered
+        ]
+        no_rows = [
+            {'swing_id': 's1', 'event': 'p7', 'predicted_frame': 17, 'error_frames': 3.0},
+            {'swing_id': 's2', 'event': 'p7', 'predicted_frame': 19, 'error_frames': 1.0},
+            {'swing_id': 's3', 'event': 'p7', 'predicted_frame': 23, 'error_frames': 1.0},
+            {'swing_id': 's4', 'event': 'p7', 'predicted_frame': 30, 'error_frames': 1.0},
+            {'swing_id': 's5', 'event': 'p7', 'predicted_frame': 40, 'error_frames': 0.0},
+        ]
+        res = {r['scope']: r for r in compute_p7_change_breakdown(full_rows, no_rows, {'s1', 's2', 's3', 's4'})}
+        trig = res['triggered_subset']
+        self.assertEqual((trig['n_swings'], trig['n_frame_changed'], trig['n_frame_unchanged']), (4, 3, 1))
+        self.assertEqual((trig['improved_count'], trig['worsened_count'], trig['changed_same_error_count']), (1, 1, 1))
+        self.assertEqual((trig['gained_pce1'], trig['lost_pce1'], trig['gained_pce2'], trig['lost_pce2']), (1, 1, 1, 1))
+        self.assertEqual((trig['max_improvement_frames'], trig['max_worsening_frames']), (3.0, 3.0))
+        chg = res['frame_changed_only']
+        self.assertEqual(chg['n_swings'], 3)
+
 
 if __name__=='__main__': unittest.main()

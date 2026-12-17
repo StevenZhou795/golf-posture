@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paper V1 盲标工作台（P1–P10 &amp; T6 &amp; Manifest）</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel2: #162032;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --err: #ef4444;
+    --active: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 14px;
+    background: #0b1220;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .brand { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: #064e3b; color: #6ee7b7; border: 1px solid #047857;
+  }
+  .badge.warn { background: #451a03; color: #fcd34d; border-color: #b45309; }
+  .hdr-controls { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+  select, input, button, textarea {
+    background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 5px; padding: 4px 8px; font-size: 12px;
+  }
+  button { cursor: pointer; background: #263449; transition: background .15s; }
+  button:hover:not(:disabled) { background: #334155; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary { background: var(--active); border-color: #3b82f6; color: #fff; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #1d4ed8; }
+  button.ok { background: #15803d; border-color: #22c55e; color: #fff; font-weight: 600; }
+  button.sm { padding: 2px 6px; font-size: 11px; }
+  .workspace {
+    display: grid;
+    grid-template-columns: 260px minmax(420px, 1fr) 540px;
+    flex: 1;
+    min-height: 0;
+  }
+  aside.sidebar {
+    background: var(--panel2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sidebar-top {
+    padding: 8px 10px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+  }
+  .clip-list { overflow-y: auto; flex: 1; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .clip-item {
+    padding: 7px 8px; border-radius: 6px; border: 1px solid transparent;
+    cursor: pointer; background: rgba(30, 41, 59, 0.55); font-size: 12px;
+  }
+  .clip-item:hover { border-color: var(--border); background: var(--panel); }
+  .clip-item.selected { border-color: var(--accent); background: #1e3a5f; }
+  .clip-row1 { display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+  .clip-row2 { font-size: 11px; color: var(--muted); margin-top: 2px; display: flex; justify-content: space-between; }
+  .pill { font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #334155; }
+  .pill.done { background: #14532d; color: #86efac; }
+  .pill.part { background: #713f12; color: #fde047; }
+  .pill.anom { background: #4c1d95; color: #ddd6fe; }
+
+  main.viewer-col {
+    display: flex; flex-direction: column; min-height: 0; padding: 8px 12px; gap: 8px;
+  }
+  .viewer-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    background: var(--panel); padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .hud-frame { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 14px; font-weight: 700; color: #38bdf8; }
+  .stage-wrap {
+    position: relative; flex: 1; min-height: 0; background: #020617;
+    border: 1px solid var(--border); border-radius: 6px; overflow: auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .canvas-box { position: relative; display: inline-block; line-height: 0; }
+  #frameImg { display: block; max-width: 100%; max-height: 100%; user-select: none; -webkit-user-drag: none; }
+  #gridSvg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  .transport {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .transport-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #frameSlider { flex: 1; min-width: 120px; }
+  .filmstrip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .thumb-card {
+    background: #0b1220; border: 1px solid var(--border); border-radius: 4px;
+    overflow: hidden; cursor: pointer; text-align: center;
+  }
+  .thumb-card.curr { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .thumb-card img { width: 100%; height: 64px; object-fit: contain; display: block; background: #000; }
+  .thumb-card div { font-size: 10px; padding: 2px; color: var(--muted); font-family: monospace; }
+
+  section.right-col {
+    background: var(--panel2); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .tabs { display: flex; border-bottom: 1px solid var(--border); background: #0b1220; }
+  .tab-btn {
+    flex: 1; padding: 9px 10px; border: none; border-radius: 0; background: transparent;
+    color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--panel2); }
+  .tab-pane { flex: 1; overflow-y: auto; padding: 10px; display: none; flex-direction: column; gap: 10px; }
+  .tab-pane.active { display: flex; }
+
+  table.ev-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.ev-table th, table.ev-table td {
+    border-bottom: 1px solid var(--border); padding: 4px 3px; text-align: left; vertical-align: middle;
+  }
+  table.ev-table tr.ev-active { background: rgba(37, 99, 235, 0.22); }
+  table.ev-table tr { cursor: pointer; }
+  .ev-name { font-weight: 700; white-space: nowrap; }
+  .num-in { width: 54px; text-align: center; font-family: monospace; }
+  .txt-in { width: 100%; min-width: 60px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .card-title { font-size: 12px; font-weight: 700; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; font-size: 12px; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; color: var(--muted); }
+  .status-msg { font-size: 12px; padding: 6px 8px; border-radius: 5px; display: none; }
+  .status-msg.ok { display: block; background: #14532d; color: #bbf7d0; border: 1px solid #22c55e; }
+  .status-msg.err { display: block; background: #450a0a; color: #fecaca; border: 1px solid #ef4444; }
+  .status-msg.warn { display: block; background: #451a03; color: #fde68a; border: 1px solid #f59e0b; }
+  .readonly-meta { font-size: 11px; color: var(--muted); font-family: monospace; line-height: 1.5; }
+  .hotkeys { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  kbd { background: #0b1220; border: 1px solid var(--border); border-radius: 3px; padding: 0 4px; color: var(--text); font-size: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>Paper V1 盲标工作台</span>
+    <span class="badge">严格盲标：无模型预测 / 无骨架叠图</span>
+    <span id="readonlyNotice" class="badge warn" style="display:none;">Annotator B 模式：Manifest 只读</span>
+  </div>
+  <div class="hdr-controls">
+    <label>标注员:
+      <select id="annotatorSelect">
+        <option value="A">Annotator A（含 Manifest）</option>
+        <option value="B">Annotator B（独立盲标）</option>
+      </select>
+    </label>
+    <span id="tokenWrap" style="display:none;">
+      口令: <input id="tokenInput" type="password" size="10" placeholder="输入 token" />
+      <button class="sm" onclick="reloadAll()">连接</button>
+    </span>
+    <span id="globalProgress" style="color:var(--muted);">加载中...</span>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <span>视频列表 (23)</span>
+      <select id="clipFilter" onchange="renderClipList()">
+        <option value="all">全部</option>
+        <option value="todo">仅未完成</option>
+      </select>
+    </div>
+    <div id="clipList" class="clip-list"></div>
+  </aside>
+
+  <main class="viewer-col">
+    <div class="viewer-bar">
+      <div>
+        <strong id="clipTitle">-</strong>
+        <span id="clipMeta" style="color:var(--muted); margin-left:6px;"></span>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="hud-frame" id="hudFrame">f0 / 0 | 0 ms</span>
+        <button class="sm" id="gridBtn" onclick="toggleGrid()">参考线: 开 (G)</button>
+        <button class="sm" onclick="cycleZoom()" id="zoomBtn">缩放: 1×</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap" id="stageWrap">
+      <div class="canvas-box" id="canvasBox">
+        <img id="frameImg" alt="video frame" />
+        <svg id="gridSvg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(148,163,184,0.28)" stroke-width="0.3" stroke-dasharray="1.5,1.5" />
+          <line x1="66.6" y1="0" x2="66.6" y2="100" stroke="rgba(148,163,184,0.28)" stroke-width="0.3" stroke-dasharray="1.5,1.5" />
+          <line x1="0" y1="33.3" x2="100" y2="33.3" stroke="rgba(148,163,184,0.28)" stroke-width="0.3" stroke-dasharray="1.5,1.5" />
+          <line x1="0" y1="66.6" x2="100" y2="66.6" stroke="rgba(148,163,184,0.28)" stroke-width="0.3" stroke-dasharray="1.5,1.5" />
+          <line id="crossH" x1="0" y1="50" x2="100" y2="50" stroke="rgba(56,189,248,0.8)" stroke-width="0.45" />
+          <line id="crossV" x1="50" y1="0" x2="50" y2="100" stroke="rgba(56,189,248,0.55)" stroke-width="0.4" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="transport">
+      <div class="transport-row">
+        <button class="sm" onclick="stepFrame(-20)">-20</button>
+        <button class="sm" onclick="stepFrame(-5)">-5</button>
+        <button class="sm" onclick="stepFrame(-1)">-1 (←)</button>
+        <button class="sm" id="playBtn" onclick="togglePlay()">播放 (Space)</button>
+        <button class="sm" onclick="stepFrame(1)">+1 (→)</button>
+        <button class="sm" onclick="stepFrame(5)">+5</button>
+        <button class="sm" onclick="stepFrame(20)">+20</button>
+        <input type="range" id="frameSlider" min="0" max="0" value="0" oninput="goFrame(parseInt(this.value,10))" />
+        <input type="number" id="jumpInput" min="0" style="width:62px;" placeholder="帧号" onkeydown="if(event.key==='Enter'){goFrame(parseInt(this.value||0,10));}" />
+      </div>
+      <div class="filmstrip" id="filmstrip"></div>
+    </div>
+  </main>
+
+  <section class="right-col">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabBtnEvents" onclick="switchTab('events')">P1–P10 &amp; T6 盲标</button>
+      <button class="tab-btn" id="tabBtnManifest" onclick="switchTab('manifest')">视频属性 (Manifest)</button>
+    </div>
+
+    <div id="tabEvents" class="tab-pane active">
+      <div id="evStatusMsg" class="status-msg"></div>
+      <div class="card">
+        <div class="card-title">
+          <span>P1–P10 关键帧（0-based，中点严格递增）</span>
+          <span id="monoBadge" class="badge">单调性正常</span>
+        </div>
+        <table class="ev-table">
+          <thead>
+            <tr><th>事件</th><th>状态</th><th>lo</th><th>hi</th><th>快捷设帧</th><th>备注</th></tr>
+          </thead>
+          <tbody id="evTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>T6 专项：P7 触球证据与评分资格</span>
+          <button class="sm" onclick="syncP7FromEvent()">从 P7 行同步</button>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>gt_p7_status</label>
+            <select id="p7Status" onchange="onP7StatusChange()">
+              <option value="">（未填）</option>
+              <option value="captured_candidate">captured_candidate（单帧拍到触球）</option>
+              <option value="between_frames">between_frames（跨帧扫过，必填区间）</option>
+              <option value="unobservable">unobservable（遮挡/出画/过糊）</option>
+              <option value="absent">absent（截断无击球段）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>ball_visible_at_p1（P1 时球是否可见）</label>
+            <select id="p7BallP1">
+              <option value="">（未填）</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>bracket_lo（跨帧必填）</label>
+            <input id="p7Lo" type="number" min="0" />
+          </div>
+          <div class="field">
+            <label>bracket_hi（跨帧必填）</label>
+            <input id="p7Hi" type="number" min="0" />
+          </div>
+          <div class="field full">
+            <label>T6 备注</label>
+            <input id="p7Notes" type="text" placeholder="可选备注" />
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="primary" style="flex:1;" onclick="saveAnnotations(false)">保存本视频 (Ctrl+S)</button>
+        <button class="ok" style="flex:1;" onclick="saveAnnotations(true)">保存并跳下一段</button>
+      </div>
+
+      <div class="hotkeys">
+        快捷键：<kbd>←</kbd>/<kbd>→</kbd> ±1帧 · <kbd>Shift+←/→</kbd> ±5帧 · <kbd>Space</kbd> 播放/暂停 ·
+        <kbd>1</kbd>–<kbd>9</kbd>,<kbd>0</kbd> 选 P1–P10 · <kbd>Enter</kbd> 设当前帧为单帧 <kbd>[f,f]</kbd> ·
+        <kbd>B</kbd> 设跨帧 <kbd>[f,f+1]</kbd> · <kbd>[</kbd>/<kbd>]</kbd> 设区间起点/终点 · <kbd>G</kbd> 参考线（画布点击移动）
+      </div>
+    </div>
+
+    <div id="tabManifest" class="tab-pane">
+      <div id="manStatusMsg" class="status-msg"></div>
+      <div class="card">
+        <div class="card-title">只读技术元数据（自动锁定不可改）</div>
+        <div id="manReadonly" class="readonly-meta">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span>客观自然属性（基于原片核对）</span>
+          <button class="sm" onclick="syncImpactFromP7()">同步 P7 可观测性</button>
+        </div>
+        <div class="form-grid" id="manForm">
+          <div class="field"><label>source_group（同源分组）</label><input id="m_source_group" type="text" /></div>
+          <div class="field"><label>golfer_id（未知填 unknown）</label><input id="m_golfer_id" type="text" /></div>
+          <div class="field"><label>session_id（未知填 unknown）</label><input id="m_session_id" type="text" /></div>
+          <div class="field"><label>complete_swing</label>
+            <select id="m_complete_swing"><option value="requires_review">requires_review</option><option value="true">true</option><option value="false">false</option></select>
+          </div>
+          <div class="field"><label>view（视角）</label>
+            <select id="m_view"><option value="requires_review">requires_review</option><option value="face_on">face_on</option><option value="down_the_line">down_the_line</option><option value="oblique">oblique</option><option value="unknown">unknown</option></select>
+          </div>
+          <div class="field"><label>handedness（左右手）</label>
+            <select id="m_handedness"><option value="requires_review">requires_review</option><option value="right">right</option><option value="left">left</option><option value="unknown">unknown</option></select>
+          </div>
+          <div class="field"><label>people</label>
+            <select id="m_people"><option value="requires_review">requires_review</option><option value="single">single</option><option value="background_people">background_people</option><option value="overlap">overlap</option></select>
+          </div>
+          <div class="field"><label>occlusion</label>
+            <select id="m_occlusion"><option value="requires_review">requires_review</option><option value="none">none</option><option value="partial_body">partial_body</option><option value="club_occluded">club_occluded</option><option value="out_of_frame">out_of_frame</option></select>
+          </div>
+          <div class="field"><label>blur</label>
+            <select id="m_blur"><option value="requires_review">requires_review</option><option value="low">low</option><option value="moderate">moderate</option><option value="severe_club_blur">severe_club_blur</option></select>
+          </div>
+          <div class="field"><label>impact_observability</label>
+            <select id="m_impact_observability"><option value="requires_review">requires_review</option><option value="captured_candidate">captured_candidate</option><option value="between_frames">between_frames</option><option value="unobservable">unobservable</option><option value="absent">absent</option></select>
+          </div>
+          <div class="field"><label>development_exposure</label>
+            <select id="m_development_exposure"><option value="requires_review">requires_review</option><option value="unreviewed">unreviewed</option><option value="dev_reviewed">dev_reviewed</option></select>
+          </div>
+          <div class="field"><label>body_height_px（可选）</label><input id="m_body_height_px" type="number" min="1" placeholder="可选" /></div>
+          <div class="field full"><label>notes</label><input id="m_notes" type="text" /></div>
+        </div>
+      </div>
+      <button class="primary" id="saveManifestBtn" onclick="saveManifest()">保存 Manifest 属性</button>
+    </div>
+  </section>
+</div>
+
+<script>
+const EVENT_TIPS = {
+  p1: "P1 准备：正式起杆前最后一帧静止帧（忽略早期 waggle）",
+  p2: "P2 起杆：上杆杆身与地面平行",
+  p3: "P3 上杆半程：前导臂与地面平行（右手看左臂）",
+  p4: "P4 顶点：球杆停止后摆并开始回转的瞬间",
+  p5: "P5 下杆半程：下杆前导臂经过地面水平的瞬间",
+  p6: "P6 击球前：下杆杆身与地面平行（可 2 帧区间或跨帧）",
+  p7: "P7 击球：拍到触球标 visible；跨过标 between_frames",
+  p8: "P8 释放：第一优先双臂伸直，第二优先杆身平行地面",
+  p9: "P9 收杆半程：前导臂首次向上穿过水平",
+  p10: "P10 结束：双手举高稳定收杆位（截断标 absent）"
+};
+
+let state = {
+  annotator: "A",
+  lockAnnotator: null,
+  clips: [],
+  clipId: null,
+  clipData: null,
+  frameIdx: 0,
+  activeEventIdx: 0,
+  playing: false,
+  playTimer: null,
+  gridOn: true,
+  zoomIdx: 0,
+  zoomLevels: [1, 1.5, 2]
+};
+
+function getToken() {
+  return document.getElementById("tokenInput").value.trim() || new URLSearchParams(location.search).get("token") || "";
+}
+
+function apiUrl(path) {
+  const sep = path.includes("?") ? "&" : "?";
+  const tok = getToken();
+  return tok ? `${path}${sep}token=${encodeURIComponent(tok)}` : path;
+}
+
+async function apiFetch(path, opts = {}) {
+  const headers = Object.assign({}, opts.headers || {});
+  const tok = getToken();
+  if (tok) headers["X-Annotator-Token"] = tok;
+  const resp = await fetch(apiUrl(path), Object.assign({}, opts, { headers }));
+  if (!resp.ok) {
+    let msg = `HTTP ${resp.status}`;
+    try { const j = await resp.json(); if (j.error) msg = j.error; } catch {}
+    throw new Error(msg);
+  }
+  return resp.json();
+}
+
+function showMsg(elId, cls, text) {
+  const el = document.getElementById(elId);
+  el.className = "status-msg" + (cls ? " " + cls : "");
+  el.textContent = text || "";
+  if (!text) el.style.display = "none";
+  else el.style.display = "block";
+}
+
+function switchTab(name) {
+  document.getElementById("tabBtnEvents").classList.toggle("active", name === "events");
+  document.getElementById("tabBtnManifest").classList.toggle("active", name === "manifest");
+  document.getElementById("tabEvents").classList.toggle("active", name === "events");
+  document.getElementById("tabManifest").classList.toggle("active", name === "manifest");
+}
+
+function toggleGrid() {
+  state.gridOn = !state.gridOn;
+  document.getElementById("gridSvg").style.display = state.gridOn ? "block" : "none";
+  document.getElementById("gridBtn").textContent = `参考线: ${state.gridOn ? "开" : "关"} (G)`;
+}
+
+function cycleZoom() {
+  state.zoomIdx = (state.zoomIdx + 1) % state.zoomLevels.length;
+  const z = state.zoomLevels[state.zoomIdx];
+  document.getElementById("zoomBtn").textContent = `缩放: ${z}×`;
+  const box = document.getElementById("canvasBox");
+  box.style.transform = `scale(${z})`;
+  box.style.transformOrigin = "center center";
+}
+
+function renderClipList() {
+  const filter = document.getElementById("clipFilter").value;
+  const list = document.getElementById("clipList");
+  list.innerHTML = "";
+  let doneClips = 0;
+  for (const c of state.clips) {
+    const isDone = c.events_filled === c.events_total && c.p7_filled;
+    if (isDone) doneClips++;
+    if (filter === "todo" && isDone) continue;
+    const div = document.createElement("div");
+    div.className = "clip-item" + (c.clip_id === state.clipId ? " selected" : "");
+    div.onclick = () => selectClip(c.clip_id);
+    const pillCls = isDone ? "done" : (c.events_filled > 0 ? "part" : "");
+    const anom = c.timestamp_anomaly && c.timestamp_anomaly !== "none" ? `<span class="pill anom">VFR/PTS</span>` : "";
+    const manTag = state.annotator === "A" ? (c.manifest_reviewed ? " · M✓" : " · M待") : "";
+    div.innerHTML = `
+      <div class="clip-row1">
+        <span>${c.clip_id}</span>
+        <span class="pill ${pillCls}">${c.events_filled}/10 · T6:${c.p7_filled ? "✓" : "-"}</span>
+      </div>
+      <div class="clip-row2">
+        <span>${c.expected_frames}f · ${c.width}×${c.height}${manTag}</span>
+        ${anom}
+      </div>`;
+    list.appendChild(div);
+  }
+  document.getElementById("globalProgress").textContent = `已完成 ${doneClips} / ${state.clips.length} 段`;
+}
+
+async function selectClip(clipId) {
+  stopPlay();
+  showMsg("evStatusMsg", "", "");
+  showMsg("manStatusMsg", "", "");
+  state.clipId = clipId;
+  renderClipList();
+  const data = await apiFetch(`/api/clip/${encodeURIComponent(clipId)}?annotator=${state.annotator}`);
+  state.clipData = data;
+  state.frameIdx = 0;
+  state.activeEventIdx = 0;
+  const m = data.manifest;
+  document.getElementById("clipTitle").textContent = `${m.clip_id} (${m.swing_id})`;
+  document.getElementById("clipMeta").textContent = `${m.expected_frames} 帧 · ${m.width}×${m.height} · ${m.fps_nominal}fps · ${m.timestamp_anomaly}`;
+  const slider = document.getElementById("frameSlider");
+  slider.max = Math.max(0, parseInt(m.expected_frames, 10) - 1);
+  slider.value = 0;
+  renderEventsTable();
+  renderP7Card();
+  renderManifestTab();
+  goFrame(0);
+}
+
+function goFrame(idx) {
+  if (!state.clipData) return;
+  const maxF = parseInt(state.clipData.manifest.expected_frames, 10) - 1;
+  const clamped = Math.max(0, Math.min(maxF, Number.isFinite(idx) ? idx : 0));
+  state.frameIdx = clamped;
+  document.getElementById("frameSlider").value = clamped;
+  document.getElementById("jumpInput").value = clamped;
+  const ms = state.clipData.timestamps_ms[clamped];
+  document.getElementById("hudFrame").textContent = `f${clamped} / ${maxF} | ${ms !== undefined ? ms.toFixed(1) : "?"} ms`;
+  document.getElementById("frameImg").src = apiUrl(`/api/frame/${encodeURIComponent(state.clipId)}/${clamped}`);
+  renderFilmstrip(clamped, maxF);
+}
+
+function stepFrame(delta) { goFrame(state.frameIdx + delta); }
+
+function togglePlay() {
+  if (state.playing) { stopPlay(); return; }
+  state.playing = true;
+  document.getElementById("playBtn").textContent = "暂停 (Space)";
+  state.playTimer = setInterval(() => {
+    const maxF = parseInt(state.clipData.manifest.expected_frames, 10) - 1;
+    if (state.frameIdx >= maxF) goFrame(0);
+    else goFrame(state.frameIdx + 1);
+  }, 110);
+}
+
+function stopPlay() {
+  state.playing = false;
+  if (state.playTimer) clearInterval(state.playTimer);
+  state.playTimer = null;
+  document.getElementById("playBtn").textContent = "播放 (Space)";
+}
+
+function renderFilmstrip(center, maxF) {
+  const strip = document.getElementById("filmstrip");
+  strip.innerHTML = "";
+  for (let d = -2; d <= 2; d++) {
+    const f = center + d;
+    const card = document.createElement("div");
+    card.className = "thumb-card" + (d === 0 ? " curr" : "");
+    if (f < 0 || f > maxF) {
+      card.innerHTML = `<div style="height:64px;line-height:64px;color:#475569;">-</div><div>边界</div>`;
+    } else {
+      card.onclick = () => goFrame(f);
+      const ms = state.clipData.timestamps_ms[f];
+      card.innerHTML = `<img src="${apiUrl(`/api/frame/${encodeURIComponent(state.clipId)}/${f}?thumb=1`)}" /><div>f${f} (${ms !== undefined ? Math.round(ms) : ""}ms)</div>`;
+    }
+    strip.appendChild(card);
+  }
+}
+
+function renderEventsTable() {
+  const tbody = document.getElementById("evTbody");
+  tbody.innerHTML = "";
+  const events = state.clipData.events;
+  events.forEach((ev, idx) => {
+    const tr = document.createElement("tr");
+    tr.className = idx === state.activeEventIdx ? "ev-active" : "";
+    tr.title = EVENT_TIPS[ev.event] || ev.event;
+    tr.onclick = () => { state.activeEventIdx = idx; renderEventsTable(); };
+
+    const needFrames = ev.status === "visible" || ev.status === "between_frames";
+    tr.innerHTML = `
+      <td class="ev-name">${ev.event.toUpperCase()}</td>
+      <td>
+        <select onchange="updateEv(${idx}, 'status', this.value)">
+          <option value="" ${ev.status === "" ? "selected" : ""}>-</option>
+          <option value="visible" ${ev.status === "visible" ? "selected" : ""}>visible</option>
+          <option value="between_frames" ${ev.status === "between_frames" ? "selected" : ""}>between_frames</option>
+          <option value="absent" ${ev.status === "absent" ? "selected" : ""}>absent</option>
+          <option value="unobservable" ${ev.status === "unobservable" ? "selected" : ""}>unobservable</option>
+        </select>
+      </td>
+      <td><input class="num-in" type="number" min="0" value="${ev.frame_lo || ""}" ${needFrames ? "" : "disabled"} onchange="updateEv(${idx}, 'frame_lo', this.value)" /></td>
+      <td><input class="num-in" type="number" min="0" value="${ev.frame_hi || ""}" ${needFrames ? "" : "disabled"} onchange="updateEv(${idx}, 'frame_hi', this.value)" /></td>
+      <td style="white-space:nowrap;">
+        <button class="sm" title="设为当前单帧 [f,f]" onclick="event.stopPropagation(); setEvSingle(${idx})">[f,f]</button>
+        <button class="sm" title="设为当前跨帧 [f,f+1]" onclick="event.stopPropagation(); setEvBetween(${idx})">[f,f+1]</button>
+        <button class="sm" title="跳转到帧" onclick="event.stopPropagation(); jumpEv(${idx})">跳</button>
+      </td>
+      <td><input class="txt-in" type="text" value="${(ev.notes || "").replace(/"/g, "&quot;")}" onchange="updateEv(${idx}, 'notes', this.value)" /></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  checkMonotonicity();
+}
+
+function updateEv(idx, key, val) {
+  const ev = state.clipData.events[idx];
+  ev[key] = val;
+  if (key === "status" && (val === "absent" || val === "unobservable" || val === "")) {
+    ev.frame_lo = "";
+    ev.frame_hi = "";
+  }
+  renderEventsTable();
+}
+
+function setEvSingle(idx) {
+  const ev = state.clipData.events[idx];
+  ev.status = "visible";
+  ev.frame_lo = String(state.frameIdx);
+  ev.frame_hi = String(state.frameIdx);
+  state.activeEventIdx = idx;
+  if (ev.event === "p7") syncP7FromEvent();
+  renderEventsTable();
+}
+
+function setEvBetween(idx) {
+  const maxF = parseInt(state.clipData.manifest.expected_frames, 10) - 1;
+  const lo = Math.min(state.frameIdx, Math.max(0, maxF - 1));
+  const hi = Math.min(maxF, lo + 1);
+  const ev = state.clipData.events[idx];
+  ev.status = "between_frames";
+  ev.frame_lo = String(lo);
+  ev.frame_hi = String(hi);
+  state.activeEventIdx = idx;
+  if (ev.event === "p7") syncP7FromEvent();
+  renderEventsTable();
+}
+
+function jumpEv(idx) {
+  const lo = parseInt(state.clipData.events[idx].frame_lo, 10);
+  if (Number.isFinite(lo)) goFrame(lo);
+}
+
+function checkMonotonicity() {
+  const badge = document.getElementById("monoBadge");
+  let prev = -Infinity;
+  let prevName = "";
+  for (const ev of state.clipData.events) {
+    if (ev.status === "visible" || ev.status === "between_frames") {
+      const lo = parseInt(ev.frame_lo, 10);
+      const hi = parseInt(ev.frame_hi, 10);
+      if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo > hi) {
+        badge.className = "badge warn";
+        badge.textContent = `${ev.event.toUpperCase()} 区间无效`;
+        return false;
+      }
+      const mid = 0.5 * (lo + hi);
+      if (mid <= prev) {
+        badge.className = "badge warn";
+        badge.textContent = `顺序冲突: ${prevName} >= ${ev.event.toUpperCase()}`;
+        return false;
+      }
+      prev = mid;
+      prevName = ev.event.toUpperCase();
+    }
+  }
+  badge.className = "badge";
+  badge.textContent = "单调性正常";
+  return true;
+}
+
+function renderP7Card() {
+  const p7 = state.clipData.p7;
+  document.getElementById("p7Status").value = p7.gt_p7_status || "";
+  document.getElementById("p7Lo").value = p7.bracket_lo || "";
+  document.getElementById("p7Hi").value = p7.bracket_hi || "";
+  document.getElementById("p7BallP1").value = p7.ball_visible_at_p1 || "";
+  document.getElementById("p7Notes").value = p7.notes || "";
+  onP7StatusChange();
+}
+
+function onP7StatusChange() {
+  const st = document.getElementById("p7Status").value;
+  const dis = st === "unobservable" || st === "absent" || st === "";
+  document.getElementById("p7Lo").disabled = dis;
+  document.getElementById("p7Hi").disabled = dis;
+  if (dis) {
+    document.getElementById("p7Lo").value = "";
+    document.getElementById("p7Hi").value = "";
+  }
+}
+
+function syncP7FromEvent() {
+  const p7Ev = state.clipData.events.find(e => e.event === "p7");
+  if (!p7Ev) return;
+  const map = { visible: "captured_candidate", between_frames: "between_frames", unobservable: "unobservable", absent: "absent" };
+  document.getElementById("p7Status").value = map[p7Ev.status] || "";
+  onP7StatusChange();
+  if (p7Ev.status === "visible" || p7Ev.status === "between_frames") {
+    document.getElementById("p7Lo").value = p7Ev.frame_lo || "";
+    document.getElementById("p7Hi").value = p7Ev.frame_hi || "";
+  }
+}
+
+function renderManifestTab() {
+  const m = state.clipData.manifest;
+  const canEdit = state.clipData.can_edit_manifest;
+  document.getElementById("manReadonly").textContent =
+    `clip_id=${m.clip_id} | split=${m.split} | expected_frames=${m.expected_frames} | ${m.width}x${m.height} @ ${m.fps_nominal}fps | anomaly=${m.timestamp_anomaly} | dup=${m.duplicate_count}\nsha256=${m.sha256}`;
+
+  const fields = ["source_group","golfer_id","session_id","complete_swing","view","handedness","people","occlusion","blur","impact_observability","development_exposure","body_height_px","notes"];
+  for (const f of fields) {
+    const el = document.getElementById("m_" + f);
+    el.value = m[f] || "";
+    el.disabled = !canEdit || (f === "development_exposure" && m.dev_exposure_locked);
+  }
+  document.getElementById("saveManifestBtn").disabled = !canEdit;
+}
+
+function syncImpactFromP7() {
+  const val = document.getElementById("p7Status").value;
+  if (val) document.getElementById("m_impact_observability").value = val;
+}
+
+async function saveAnnotations(goNext) {
+  showMsg("evStatusMsg", "", "");
+  const p7Payload = {
+    gt_p7_status: document.getElementById("p7Status").value,
+    bracket_lo: document.getElementById("p7Lo").value,
+    bracket_hi: document.getElementById("p7Hi").value,
+    ball_visible_at_p1: document.getElementById("p7BallP1").value,
+    notes: document.getElementById("p7Notes").value
+  };
+  try {
+    const res = await apiFetch(`/api/clip/${encodeURIComponent(state.clipId)}/annotations?annotator=${state.annotator}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ events: state.clipData.events, p7: p7Payload })
+    });
+    const clipsRes = await apiFetch(`/api/clips?annotator=${state.annotator}`);
+    state.clips = clipsRes.clips;
+    renderClipList();
+    if (res.warnings && res.warnings.length) {
+      showMsg("evStatusMsg", "warn", "已保存（提示：" + res.warnings.join("；") + "）");
+    } else {
+      showMsg("evStatusMsg", "ok", `已保存 ${state.clipId}（Annotator ${state.annotator}）`);
+    }
+    if (goNext) {
+      const idx = state.clips.findIndex(c => c.clip_id === state.clipId);
+      if (idx >= 0 && idx + 1 < state.clips.length) await selectClip(state.clips[idx + 1].clip_id);
+    }
+  } catch (err) {
+    showMsg("evStatusMsg", "err", "保存失败（未写入磁盘）：" + err.message);
+  }
+}
+
+async function saveManifest() {
+  showMsg("manStatusMsg", "", "");
+  const payload = {
+    source_group: document.getElementById("m_source_group").value,
+    golfer_id: document.getElementById("m_golfer_id").value,
+    session_id: document.getElementById("m_session_id").value,
+    complete_swing: document.getElementById("m_complete_swing").value,
+    view: document.getElementById("m_view").value,
+    handedness: document.getElementById("m_handedness").value,
+    people: document.getElementById("m_people").value,
+    occlusion: document.getElementById("m_occlusion").value,
+    blur: document.getElementById("m_blur").value,
+    impact_observability: document.getElementById("m_impact_observability").value,
+    development_exposure: document.getElementById("m_development_exposure").value,
+    body_height_px: document.getElementById("m_body_height_px").value,
+    notes: document.getElementById("m_notes").value
+  };
+  try {
+    await apiFetch(`/api/clip/${encodeURIComponent(state.clipId)}/manifest?annotator=${state.annotator}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const clipsRes = await apiFetch(`/api/clips?annotator=${state.annotator}`);
+    state.clips = clipsRes.clips;
+    renderClipList();
+    showMsg("manStatusMsg", "ok", `已保存 ${state.clipId} 的 Manifest 属性`);
+  } catch (err) {
+    showMsg("manStatusMsg", "err", "Manifest 保存失败：" + err.message);
+  }
+}
+
+function moveCrosshair(evt) {
+  const svg = document.getElementById("gridSvg");
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const x = Math.max(0, Math.min(100, ((evt.clientX - rect.left) / rect.width) * 100));
+  const y = Math.max(0, Math.min(100, ((evt.clientY - rect.top) / rect.height) * 100));
+  document.getElementById("crossH").setAttribute("y1", y.toFixed(2));
+  document.getElementById("crossH").setAttribute("y2", y.toFixed(2));
+  document.getElementById("crossV").setAttribute("x1", x.toFixed(2));
+  document.getElementById("crossV").setAttribute("x2", x.toFixed(2));
+}
+
+let draggingCross = false;
+const gridSvg = document.getElementById("gridSvg");
+gridSvg.addEventListener("mousedown", e => { draggingCross = true; moveCrosshair(e); });
+window.addEventListener("mousemove", e => { if (draggingCross) moveCrosshair(e); });
+window.addEventListener("mouseup", () => { draggingCross = false; });
+
+document.addEventListener("keydown", e => {
+  const tag = (e.target && e.target.tagName || "").toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+    e.preventDefault();
+    saveAnnotations(false);
+    return;
+  }
+  if (tag === "input" || tag === "select" || tag === "textarea") return;
+
+  if (e.key === "ArrowLeft") { e.preventDefault(); stepFrame(e.shiftKey ? -5 : -1); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); stepFrame(e.shiftKey ? 5 : 1); }
+  else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+  else if (e.key.toLowerCase() === "g") { toggleGrid(); }
+  else if (/^[0-9]$/.test(e.key)) {
+    state.activeEventIdx = e.key === "0" ? 9 : parseInt(e.key, 10) - 1;
+    renderEventsTable();
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    setEvSingle(state.activeEventIdx);
+  } else if (e.key.toLowerCase() === "b") {
+    setEvBetween(state.activeEventIdx);
+  } else if (e.key === "[") {
+    const ev = state.clipData.events[state.activeEventIdx];
+    if (!ev.status || ev.status === "absent" || ev.status === "unobservable") ev.status = "visible";
+    ev.frame_lo = String(state.frameIdx);
+    if (!ev.frame_hi) ev.frame_hi = String(state.frameIdx);
+    renderEventsTable();
+  } else if (e.key === "]") {
+    const ev = state.clipData.events[state.activeEventIdx];
+    if (!ev.status || ev.status === "absent" || ev.status === "unobservable") ev.status = "visible";
+    ev.frame_hi = String(state.frameIdx);
+    if (!ev.frame_lo) ev.frame_lo = String(state.frameIdx);
+    renderEventsTable();
+  }
+});
+
+document.getElementById("annotatorSelect").addEventListener("change", async e => {
+  state.annotator = e.target.value;
+  document.getElementById("readonlyNotice").style.display = state.annotator === "B" ? "inline-block" : "none";
+  await reloadAll();
+});
+
+async function reloadAll() {
+  try {
+    const res = await apiFetch(`/api/clips?annotator=${state.annotator}`);
+    state.clips = res.clips;
+    renderClipList();
+    if (state.clips.length) {
+      const target = state.clipId && state.clips.some(c => c.clip_id === state.clipId) ? state.clipId : state.clips[0].clip_id;
+      await selectClip(target);
+    }
+  } catch (err) {
+    showMsg("evStatusMsg", "err", "加载失败：" + err.message);
+  }
+}
+
+(async function init() {
+  const cfg = await fetch("/api/config").then(r => r.json());
+  state.lockAnnotator = cfg.lock_annotator;
+  if (cfg.requires_token) document.getElementById("tokenWrap").style.display = "inline-flex";
+  const urlAnn = (new URLSearchParams(location.search).get("annotator") || "").toUpperCase();
+  const sel = document.getElementById("annotatorSelect");
+  if (cfg.lock_annotator) {
+    state.annotator = cfg.lock_annotator;
+    sel.value = cfg.lock_annotator;
+    sel.disabled = true;
+  } else if (urlAnn === "A" || urlAnn === "B") {
+    state.annotator = urlAnn;
+    sel.value = urlAnn;
+  }
+  document.getElementById("readonlyNotice").style.display = state.annotator === "B" ? "inline-block" : "none";
+  await reloadAll();
+})();
+</script>
+</body>
+</html>

@@ -59,76 +59,45 @@ def _save_fig(fig: plt.Figure, out_dir: Path, stem: str) -> None:
 
 
 def _extract_frames(video_path: Path, frame_indices: list[int]) -> dict[int, np.ndarray]:
-    """Extract specific 0-based RGB frames from a video."""
-    cap = cv2.VideoCapture(str(video_path))
+    """Extract specific 0-based RGB frames sequentially (immune to VFR seek drift)."""
+    cap = cv2.VideoCapture(str(video_path), cv2.CAP_FFMPEG)
+    if not cap.isOpened():
+        cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise RuntimeError(f"Cannot open video: {video_path}")
     targets = sorted(set(frame_indices))
     out: dict[int, np.ndarray] = {}
+    cur = 0
     for idx in targets:
-        cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+        while cur < idx:
+            if not cap.grab():
+                break
+            cur += 1
+        if cur != idx:
+            cap.release()
+            raise RuntimeError(f"Failed seeking sequentially to frame {idx} in {video_path}")
         ok, frame = cap.read()
+        cur += 1
         if not ok or frame is None:
+            cap.release()
             raise RuntimeError(f"Failed reading frame {idx} from {video_path}")
         out[idx] = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     cap.release()
     return out
 
 
-def build_f2_stage_heatmap(golfdb_tables: Path, out_dir: Path) -> Path:
-    """F2: 4 workflows x P1-P10 + Dyn-5/All-6 PCE@2 heatmap."""
-    t3_raw = read_csv(golfdb_tables / "T3_events.csv")
-    t2_raw = read_csv(golfdb_tables / "T2_events.csv")
-    dyn5_raw = read_csv(golfdb_tables / "T2_dynamic5_events.csv")
-
-    t3 = {(r["workflow_id"], r["event"]): r for r in t3_raw}
-    t2 = {(r["workflow_id"], r["protocol"], r["includes_p7"]): r for r in t2_raw}
-    dyn5 = {(r["workflow_id"], r["protocol"]): r for r in dyn5_raw}
-
-    cols = [
-        ("p1", "P1\n(n=350)"),
-        ("p2", "P2\n(n=350)"),
-        ("p3", "P3\n(n=350)"),
-        ("p4", "P4\n(n=350)"),
-        ("p5", "P5\n(n=350)"),
-        ("p6", "P6\n(n=0)"),
-        ("p7", "P7\n(n=350)"),
-        ("p8", "P8\n(n=0)"),
-        ("p9", "P9\n(n=0)"),
-        ("p10", "P10\n(n=0)"),
-        ("_gap", ""),
-        ("dyn5", "Dyn-5\n(P2-P7)"),
-        ("all6", "All-6\n(w/ P1)"),
-    ]
-
-    nrows = len(WF_ORDER)
-    ncols = len(cols)
-    mat = np.full((nrows, ncols), np.nan, dtype=float)
-    med_mat = np.full((nrows, ncols), np.nan, dtype=float)
-
-    for r_idx, wf in enumerate(WF_ORDER):
-        for c_idx, (key, _) in enumerate(cols):
-            if key in ("p1", "p2", "p3", "p4", "p5", "p7"):
-                row = t3[(wf, key)]
-                mat[r_idx, c_idx] = float(row["macro"]) * 100.0
-                med_mat[r_idx, c_idx] = float(row["median_error"])
-            elif key == "dyn5":
-                row = dyn5[(wf, "fixed_2")]
-                mat[r_idx, c_idx] = float(row["macro"]) * 100.0
-                med_mat[r_idx, c_idx] = float(row["median_error"])
-            elif key == "all6":
-                row = t2[(wf, "fixed_2", "True")]
-                mat[r_idx, c_idx] = float(row["macro"]) * 100.0
-                med_mat[r_idx, c_idx] = float(row["median_error"])
-
-    fig, ax = plt.subplots(figsize=(13.6, 4.4))
-    cmap = plt.get_cmap("YlGnBu").copy()
-    cmap.set_bad(color="#E5E7EB")
-
+def _draw_heatmap_panel(
+    ax: plt.Axes,
+    mat: np.ndarray,
+    med_mat: np.ndarray,
+    cols: list[tuple[str, str]],
+    cmap: matplotlib.colors.Colormap,
+    title: str,
+) -> matplotlib.image.AxesImage:
+    nrows, ncols = mat.shape
     masked = np.ma.masked_invalid(mat)
     im = ax.imshow(masked, cmap=cmap, vmin=0.0, vmax=100.0, aspect="auto")
 
-    # White out the visual gap column cleanly
     gap_idx = next(i for i, (k, _) in enumerate(cols) if k == "_gap")
     ax.add_patch(
         mpatches.Rectangle(
@@ -153,7 +122,7 @@ def build_f2_stage_heatmap(golfdb_tables: Path, out_dir: Path) -> Path:
                     "NA\n(n=0)",
                     ha="center",
                     va="center",
-                    fontsize=8.5,
+                    fontsize=8.3,
                     color="#6B7280",
                     fontweight="medium",
                 )
@@ -162,11 +131,11 @@ def build_f2_stage_heatmap(golfdb_tables: Path, out_dir: Path) -> Path:
                 med = med_mat[r_idx, c_idx]
                 ax.text(
                     c_idx,
-                    r_idx - 0.11,
+                    r_idx - 0.12,
                     f"{val:.1f}%",
                     ha="center",
                     va="center",
-                    fontsize=9.5,
+                    fontsize=9.2,
                     fontweight="bold",
                     color=txt_color,
                 )
@@ -176,17 +145,16 @@ def build_f2_stage_heatmap(golfdb_tables: Path, out_dir: Path) -> Path:
                     f"med {med:.1f}f",
                     ha="center",
                     va="center",
-                    fontsize=7.5,
+                    fontsize=7.3,
                     color=txt_color,
                 )
 
     ax.set_xticks(range(ncols))
-    ax.set_xticklabels([lbl for _, lbl in cols], fontsize=9)
+    ax.set_xticklabels([lbl for _, lbl in cols], fontsize=8.8)
     ax.set_yticks(range(nrows))
-    ax.set_yticklabels([WF_LABELS[wf] for wf in WF_ORDER], fontsize=9.5, fontweight="bold")
+    ax.set_yticklabels([WF_LABELS[wf] for wf in WF_ORDER], fontsize=9.2, fontweight="bold")
     ax.tick_params(length=0)
 
-    # Gridlines between evaluated cells
     for x in np.arange(-0.5, ncols, 1.0):
         if abs(x - (gap_idx - 0.5)) < 1e-6 or abs(x - (gap_idx + 0.5)) < 1e-6:
             ax.axvline(x, color="#9CA3AF", linewidth=1.0, zorder=4)
@@ -198,23 +166,152 @@ def build_f2_stage_heatmap(golfdb_tables: Path, out_dir: Path) -> Path:
     for spine in ax.spines.values():
         spine.set_visible(False)
 
-    cbar = fig.colorbar(im, ax=ax, fraction=0.022, pad=0.02)
-    cbar.set_label("Macro PCE@2 (%)", fontsize=9.5)
+    ax.set_title(title, fontsize=11.0, fontweight="bold", pad=9)
+    return im
 
-    ax.set_title(
-        "F2: Per-Stage Event Localization Accuracy (Macro PCE@2, GolfDB official_1, n=350 swings)",
-        fontsize=11.5,
-        fontweight="bold",
-        pad=12,
-    )
-    fig.text(
-        0.01,
-        -0.05,
-        "Note: Strategy B scope (GolfDB official_1, 144 source groups, zero-shot). Failed runs stay in PCE denominator. "
-        "P1 reflects GolfDB Address vs. takeaway onset offset (+14.0f median for RTMW); P6/P8/P9/P10 await P0-3.",
-        fontsize=8,
-        color="#4B5563",
-    )
+
+def build_f2_stage_heatmap(
+    golfdb_tables: Path,
+    out_dir: Path,
+    paper_v1_tables: Path | None = None,
+) -> Path:
+    """F2: 4 workflows x P1-P10 heatmap (GolfDB 6-event + Local Full-Res P1-P10)."""
+    t3_raw = read_csv(golfdb_tables / "T3_events.csv")
+    t2_raw = read_csv(golfdb_tables / "T2_events.csv")
+    dyn5_raw = read_csv(golfdb_tables / "T2_dynamic5_events.csv")
+
+    t3 = {(r["workflow_id"], r["event"]): r for r in t3_raw}
+    t2 = {(r["workflow_id"], r["protocol"], r["includes_p7"]): r for r in t2_raw}
+    dyn5 = {(r["workflow_id"], r["protocol"]): r for r in dyn5_raw}
+
+    cols_a = [
+        ("p1", "P1\n(n=350)"),
+        ("p2", "P2\n(n=350)"),
+        ("p3", "P3\n(n=350)"),
+        ("p4", "P4\n(n=350)"),
+        ("p5", "P5\n(n=350)"),
+        ("p6", "P6\n(n=0)"),
+        ("p7", "P7\n(n=350)"),
+        ("p8", "P8\n(n=0)"),
+        ("p9", "P9\n(n=0)"),
+        ("p10", "P10\n(n=0)"),
+        ("_gap", ""),
+        ("dyn5", "Dyn-5\n(P2-P7)"),
+        ("all6", "All-6\n(w/ P1)"),
+    ]
+
+    nrows = len(WF_ORDER)
+    ncols = len(cols_a)
+    mat_a = np.full((nrows, ncols), np.nan, dtype=float)
+    med_a = np.full((nrows, ncols), np.nan, dtype=float)
+
+    for r_idx, wf in enumerate(WF_ORDER):
+        for c_idx, (key, _) in enumerate(cols_a):
+            if key in ("p1", "p2", "p3", "p4", "p5", "p7"):
+                row = t3[(wf, key)]
+                mat_a[r_idx, c_idx] = float(row["macro"]) * 100.0
+                med_a[r_idx, c_idx] = float(row["median_error"])
+            elif key == "dyn5":
+                row = dyn5[(wf, "fixed_2")]
+                mat_a[r_idx, c_idx] = float(row["macro"]) * 100.0
+                med_a[r_idx, c_idx] = float(row["median_error"])
+            elif key == "all6":
+                row = t2[(wf, "fixed_2", "True")]
+                mat_a[r_idx, c_idx] = float(row["macro"]) * 100.0
+                med_a[r_idx, c_idx] = float(row["median_error"])
+
+    cmap = plt.get_cmap("YlGnBu").copy()
+    cmap.set_bad(color="#E5E7EB")
+
+    has_pv1 = paper_v1_tables is not None and (paper_v1_tables / "T3_p1_p10_per_stage.csv").is_file()
+    if has_pv1:
+        pv1_t3 = {(r["workflow_id"], r["event"]): r for r in read_csv(paper_v1_tables / "T3_p1_p10_per_stage.csv")}
+        pv1_t2 = {(r["workflow_id"], r["event_set"], r["protocol"]): r for r in read_csv(paper_v1_tables / "T2_p1_p10_events.csv")}
+        cols_b = [
+            ("p1", "P1\n(n=21)"),
+            ("p2", "P2\n(n=21)"),
+            ("p3", "P3\n(n=21)"),
+            ("p4", "P4\n(n=21)"),
+            ("p5", "P5\n(n=21)"),
+            ("p6", "P6\n(n=21)"),
+            ("p7", "P7\n(n=21)"),
+            ("p8", "P8\n(n=21)"),
+            ("p9", "P9\n(n=21)"),
+            ("p10", "P10\n(n=21)"),
+            ("_gap", ""),
+            ("dyn9", "Dyn-9\n(P2-P10)"),
+            ("all10", "All-10\n(P1-P10)"),
+        ]
+        mat_b = np.full((nrows, ncols), np.nan, dtype=float)
+        med_b = np.full((nrows, ncols), np.nan, dtype=float)
+        for r_idx, wf in enumerate(WF_ORDER):
+            for c_idx, (key, _) in enumerate(cols_b):
+                if key.startswith("p"):
+                    row = pv1_t3[(wf, key)]
+                    mat_b[r_idx, c_idx] = float(row["pce2"]) * 100.0
+                    med_b[r_idx, c_idx] = float(row["median_error"])
+                elif key == "dyn9":
+                    row = pv1_t2[(wf, "dynamic_9_events", "fixed_2")]
+                    mat_b[r_idx, c_idx] = float(row["macro"]) * 100.0
+                    med_b[r_idx, c_idx] = float(row["median_error"])
+                elif key == "all10":
+                    row = pv1_t2[(wf, "all_10_events", "fixed_2")]
+                    mat_b[r_idx, c_idx] = float(row["macro"]) * 100.0
+                    med_b[r_idx, c_idx] = float(row["median_error"])
+
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(13.8, 7.8), gridspec_kw={"hspace": 0.38})
+        im = _draw_heatmap_panel(
+            ax1,
+            mat_a,
+            med_a,
+            cols_a,
+            cmap,
+            "(a) GolfDB official_1 (n=350 swings, 144 source groups, zero-shot; P6/P8–P10 unevaluated)",
+        )
+        _draw_heatmap_panel(
+            ax2,
+            mat_b,
+            med_b,
+            cols_b,
+            cmap,
+            "(b) Local Full-Res paper_v1 (n=21 complete swings, 21 source groups; full P1–P10 w/ P6/P8–P10)",
+        )
+        cbar = fig.colorbar(im, ax=[ax1, ax2], fraction=0.020, pad=0.02)
+        cbar.set_label("Macro PCE@2 (%)", fontsize=9.5)
+        fig.suptitle(
+            "F2: Per-Stage Event Localization Accuracy Across GolfDB (6-Event) and Local Full-Res (P1–P10)",
+            fontsize=12.2,
+            fontweight="bold",
+            y=0.985,
+        )
+        fig.text(
+            0.015,
+            0.008,
+            "Note: Failed runs remain in PCE denominators. GolfDB P1 offset (+14.0f median) reflects both GT early-address selection (51.3%) and RTMW late-trigger (48.7%) in 18-clip blind audit.\n"
+            "Local full-res panel uses provisional single-annotator blind GT (annotator_B pending) on development_retrospective clips (dev_reviewed=8, unreviewed=13; 003/009 excluded as absent).",
+            fontsize=7.8,
+            color="#4B5563",
+        )
+    else:
+        fig, ax = plt.subplots(figsize=(13.6, 4.4))
+        im = _draw_heatmap_panel(
+            ax,
+            mat_a,
+            med_a,
+            cols_a,
+            cmap,
+            "F2: Per-Stage Event Localization Accuracy (Macro PCE@2, GolfDB official_1, n=350 swings)",
+        )
+        cbar = fig.colorbar(im, ax=ax, fraction=0.022, pad=0.02)
+        cbar.set_label("Macro PCE@2 (%)", fontsize=9.5)
+        fig.text(
+            0.01,
+            -0.05,
+            "Note: Strategy B scope (GolfDB official_1, 144 source groups, zero-shot). Failed runs stay in PCE denominator. "
+            "P1 reflects systematic offset (+14.0f median, 350/350 frame-aligned); All-6 primary, Dyn-5 supplementary.",
+            fontsize=8,
+            color="#4B5563",
+        )
     _save_fig(fig, out_dir, "F2_stage_heatmap")
     return out_dir / "F2_stage_heatmap.png"
 
@@ -269,13 +366,13 @@ def build_f2b_view_and_ablation(golfdb_tables: Path, out_dir: Path) -> Path:
     ax1.spines["right"].set_visible(False)
     ax1.legend(loc="upper right", frameon=True, framealpha=0.94, ncol=2, fontsize=7.4)
     ax1.text(
-        0.02,
+        0.015,
         0.97,
-        "RTMW 95% CI > 0 vs.\nGolfPose & BlazePose\nin all 3 views",
+        "RTMW higher mean &\nunadjusted CI > 0 vs.\nGolfPose & BlazePose",
         transform=ax1.transAxes,
         va="top",
-        fontsize=7.3,
-        bbox=dict(boxstyle="round,pad=0.28", facecolor="#F0F9FF", edgecolor="#BAE6FD"),
+        fontsize=6.8,
+        bbox=dict(boxstyle="round,pad=0.24", facecolor="#F0F9FF", edgecolor="#BAE6FD"),
     )
 
     # Panel (b): Core module ablation forest plot
@@ -532,10 +629,11 @@ def build_f3_accuracy_latency(golfdb_tables: Path, golfswing_tables: Path, out_d
                 arrowprops=dict(arrowstyle="->", color=WF_COLORS[wf], lw=1.4, shrinkA=2, shrinkB=2),
             )
             mid_x = np.sqrt(cpu_t * cuda_t)
+            delta_ew = cuda_ew - cpu_ew
             ax2.text(
                 mid_x,
                 cpu_ew + (2.0 if wf == "golfpose" else -3.5),
-                f"{spd:.1f}x faster\n(ΔPCK <0.2 pp)",
+                f"{spd:.1f}x faster\n(Δew {delta_ew:+.2f} pp)",
                 ha="center",
                 va="center",
                 fontsize=7.6,
@@ -602,8 +700,13 @@ def build_f3_accuracy_latency(golfdb_tables: Path, golfswing_tables: Path, out_d
     return out_dir / "F3_accuracy_latency.png"
 
 
-def build_f4_qualitative_cases(golfdb_tables: Path, golfswing_tables: Path, out_dir: Path) -> Path:
-    """F4: 5-row qualitative case study strip using deterministic frozen selection rules."""
+def build_f4_qualitative_cases(
+    golfdb_tables: Path,
+    golfswing_tables: Path,
+    out_dir: Path,
+    paper_v1_tables: Path | None = None,
+) -> Path:
+    """F4: Qualitative case study strip using deterministic frozen selection rules (GolfDB + GolfSwing + Local Full-Res)."""
     ev_rows = read_csv(golfdb_tables / "event_metrics.csv")
     man = {r["swing_id"]: r for r in read_csv(golfdb_tables / "manifest.frozen.csv")}
     runs = {(r["workflow_id"], r["swing_id"]): r for r in read_csv(golfdb_tables / "runs.csv")}
@@ -644,13 +747,23 @@ def build_f4_qualitative_cases(golfdb_tables: Path, golfswing_tables: Path, out_
     npz_823.close()
     assert ph_no_823.impact == 231 and gt_frame[("golfdb_823", "p7")] == 235
 
-    fig, axes = plt.subplots(5, 4, figsize=(13.8, 15.2))
-    fig.subplots_adjust(hspace=0.48, wspace=0.10, top=0.93, bottom=0.03, left=0.04, right=0.98)
+    has_pv1 = paper_v1_tables is not None and (paper_v1_tables / "event_metrics_p1_p10.csv").is_file()
+    nrows = 7 if has_pv1 else 5
+    fig_h = 21.0 if has_pv1 else 15.2
+    fig, axes = plt.subplots(nrows, 4, figsize=(13.8, fig_h))
+    fig.subplots_adjust(
+        hspace=0.52 if has_pv1 else 0.48,
+        wspace=0.10,
+        top=0.945 if has_pv1 else 0.93,
+        bottom=0.025 if has_pv1 else 0.03,
+        left=0.04,
+        right=0.98,
+    )
     fig.suptitle(
         "F4: Qualitative Case Studies Selected by Fixed Deterministic Rules",
         fontsize=13,
         fontweight="bold",
-        y=0.975,
+        y=0.98 if has_pv1 else 0.975,
     )
 
     row_titles = [
@@ -660,9 +773,25 @@ def build_f4_qualitative_cases(golfdb_tables: Path, golfswing_tables: Path, out_
         "Case 4 — P1 Semantic Boundary Offset: golfdb_1338 (DTL) | Rule: First swing with RTMW (P1_pred − P1_GT) == +14f (median) & Dyn-5 ≤1f",
         "Case 5 — Truncated Clip Rejection: golfswing_S6_Swing_01 (Full-res 261f, complete_swing=false) | Rule: First truncated GolfSwing clip",
     ]
+    if has_pv1:
+        row_titles.extend(
+            [
+                "Case 6 — Full-Res P6–P9 + T6 Confirmed: local_1785648828688618000 (720×1280, unreviewed) | Rule: First unreviewed captured_candidate w/ 0f P6–P8",
+                "Case 7 — Full-Res T6 Between-Frames Bracket: local_w06 (448×960, unreviewed) | Rule: First unreviewed between_frames w/ exact [35,36] coverage",
+            ]
+        )
 
     # Helper to draw a frame in axes[r, c]
-    def _show(ax: plt.Axes, img: np.ndarray, title: str, subtitle: str = "", border_color: str = "#CBD5E1", lw: float = 1.4, badge: str = "") -> None:
+    def _show(
+        ax: plt.Axes,
+        img: np.ndarray,
+        title: str,
+        subtitle: str = "",
+        border_color: str = "#CBD5E1",
+        lw: float = 1.4,
+        badge: str = "",
+        badge_color: str = "#DC2626",
+    ) -> None:
         ax.imshow(img)
         ax.set_xticks([])
         ax.set_yticks([])
@@ -671,7 +800,7 @@ def build_f4_qualitative_cases(golfdb_tables: Path, golfswing_tables: Path, out_
             sp.set_linewidth(lw)
         ax.set_title(title, fontsize=8.8, fontweight="bold", pad=4)
         if subtitle:
-            ax.set_xlabel(subtitle, fontsize=7.4, labelpad=3, color="#1F2937")
+            ax.set_xlabel(subtitle, fontsize=7.3, labelpad=3, color="#1F2937")
         if badge:
             ax.text(
                 0.5,
@@ -680,10 +809,10 @@ def build_f4_qualitative_cases(golfdb_tables: Path, golfswing_tables: Path, out_
                 transform=ax.transAxes,
                 ha="center",
                 va="bottom",
-                fontsize=7.3,
+                fontsize=7.2,
                 fontweight="bold",
                 color="white",
-                bbox=dict(boxstyle="round,pad=0.22", facecolor="#DC2626", edgecolor="none", alpha=0.88),
+                bbox=dict(boxstyle="round,pad=0.22", facecolor=badge_color, edgecolor="none", alpha=0.88),
             )
 
     # Row 1: golfdb_644 [p2, p4, p5, p7]
@@ -751,14 +880,70 @@ def build_f4_qualitative_cases(golfdb_tables: Path, golfswing_tables: Path, out_
             badge="Rejected (complete_swing=false)" if c == 0 else "",
         )
 
+    if has_pv1:
+        pv1_man = {r["swing_id"]: r for r in read_csv(ROOT / "benchmarks" / "paper_v1" / "manifest.csv")}
+        pv1_ev = read_csv(paper_v1_tables / "event_metrics_p1_p10.csv")
+        pv1_runs = {(r["workflow_id"], r["swing_id"]): r for r in read_csv(ROOT / "runs" / "paper_v1_cuda_v1_tables" / "runs.csv")}
+        pv1_gt = {(r["swing_id"], r["event"]): r for r in read_csv(ROOT / "benchmarks" / "paper_v1" / "events_gt.csv")}
+        pv1_by_sw: dict[str, dict[str, dict]] = defaultdict(lambda: defaultdict(dict))
+        for r in pv1_ev:
+            pv1_by_sw[r["swing_id"]][r["workflow_id"]][r["event"]] = r
+
+        def _pv1_pred_line(sid: str, ev: str) -> str:
+            g = pv1_gt[(sid, ev)]
+            lo, hi = int(g["frame_lo"]), int(g["frame_hi"])
+            parts = []
+            for wf, short in (("rtmw", "R"), ("golfpose", "G"), ("blazepose", "B"), ("yolo", "Y")):
+                if pv1_runs[(wf, sid)]["semantic_status"] != "completed":
+                    parts.append(f"{short}:FAIL")
+                else:
+                    pf = int(float(pv1_by_sw[sid][wf][ev]["predicted_frame"]))
+                    err = int(max(lo - pf, 0, pf - hi))
+                    parts.append(f"{short}:{pf}({err}f)")
+            return " ".join(parts)
+
+        def _portrait_crop(im: np.ndarray) -> np.ndarray:
+            h, w, _ = im.shape
+            return im[int(h * 0.18) : int(h * 0.88), int(w * 0.05) : int(w * 0.95)]
+
+        # Row 6: local_1785648828688618000_swing [p6=39, p7=41, p8=43, p9=45]
+        sid6 = "local_1785648828688618000_swing"
+        r6_evs = ("p6", "p7", "p8", "p9")
+        r6_frames = [int(pv1_gt[(sid6, e)]["frame_lo"]) for e in r6_evs]
+        imgs6 = _extract_frames(Path(pv1_man[sid6]["path"]), r6_frames)
+        for c, (ev, fr) in enumerate(zip(r6_evs, r6_frames)):
+            _show(
+                axes[5, c],
+                _portrait_crop(imgs6[fr]),
+                f"GT {ev.upper()} = f{fr}",
+                _pv1_pred_line(sid6, ev),
+                border_color="#059669" if ev == "p7" else "#0072B2",
+                lw=2.4 if ev == "p7" else 1.5,
+                badge="T6: Confirmed (0f)" if ev == "p7" else "",
+                badge_color="#059669",
+            )
+
+        # Row 7: local_w06 [f34 (P6), f35 (bf lo), f36 (bf hi), f38 (P8)]
+        sid7 = "local_w06"
+        r7_frames = [34, 35, 36, 38]
+        imgs7 = _extract_frames(Path(pv1_man[sid7]["path"]), r7_frames)
+        r7_meta = [
+            ("f34 (GT P6 Pre-impact)", _pv1_pred_line(sid7, "p6"), "#0072B2", 1.5, "", "#DC2626"),
+            ("f35 (Ball at rest, bf lo)", "RTMW T6: bracket [35,36]", "#D97706", 2.2, "Pre-impact (f35)", "#D97706"),
+            ("f36 (Ball departed, bf hi)", "33.3 ms bracket | Covered=True", "#D97706", 2.2, "T6: Bracketed (Rejected)", "#0072B2"),
+            ("f38 (GT P8 Release)", _pv1_pred_line(sid7, "p8"), "#0072B2", 1.5, "", "#DC2626"),
+        ]
+        for c, (fr, (ttl, sub, bc, lw, bdg, bcol)) in enumerate(zip(r7_frames, r7_meta)):
+            _show(axes[6, c], _portrait_crop(imgs7[fr]), ttl, sub, border_color=bc, lw=lw, badge=bdg, badge_color=bcol)
+
     # Add row banner titles above each row
     for r_idx, r_title in enumerate(row_titles):
         pos = axes[r_idx, 0].get_position()
         fig.text(
             pos.x0,
-            pos.y1 + 0.022,
+            pos.y1 + (0.015 if has_pv1 else 0.022),
             r_title,
-            fontsize=9.3,
+            fontsize=9.1 if has_pv1 else 9.3,
             fontweight="bold",
             color="#111827",
         )
@@ -883,8 +1068,106 @@ def build_f4b_spatial_overlay(golfswing_tables: Path, out_dir: Path) -> Path:
     return out_dir / "F4b_spatial_overlay.png"
 
 
+def build_f_causal_2x2_swap(golfdb_tables: Path, out_dir: Path) -> Path:
+    """F-Causal: Fixed-downstream 2x2 Body x Club factorial swap on GolfDB official_1."""
+    sum_rows = read_csv(golfdb_tables / "T_causal_2x2_summary.csv")
+    ev_rows = read_csv(golfdb_tables / "T_causal_2x2_per_event.csv")
+    ev_map = {(r["condition"], r["event"]): float(r["pce2"]) * 100.0 for r in ev_rows}
+
+    cond_labels = {
+        "rtmw_body__rtmw_club": "RTMW Body +\nSwingTrace Club",
+        "rtmw_body__golfpose_club": "RTMW Body +\nGolfPose Club",
+        "golfpose_body__rtmw_club": "GolfPose Body +\nSwingTrace Club",
+        "golfpose_body__golfpose_club": "GolfPose Body +\nGolfPose Club",
+        "yolo_body__golfpose_club": "YOLO Body +\nGolfPose Club",
+    }
+    cond_colors = {
+        "rtmw_body__rtmw_club": "#0072B2",
+        "rtmw_body__golfpose_club": "#56B4E9",
+        "golfpose_body__rtmw_club": "#009E73",
+        "golfpose_body__golfpose_club": "#66C2A5",
+        "yolo_body__golfpose_club": "#D55E00",
+    }
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.2), gridspec_kw={"width_ratios": [1.15, 1.0], "wspace": 0.25})
+
+    # Panel (a): Completion, Dyn-5 PCE@2, All-6 PCE@2 across 5 factorial conditions
+    conds = [r["condition"] for r in sum_rows]
+    x = np.arange(len(conds))
+    w = 0.25
+    comp = [float(r["completion_rate"]) * 100.0 for r in sum_rows]
+    dyn5 = [float(r["dynamic5_pce2"]) * 100.0 for r in sum_rows]
+    all6 = [float(r["all6_pce2"]) * 100.0 for r in sum_rows]
+
+    b1 = ax1.bar(x - w, comp, width=w * 0.92, color="#CBD5E1", edgecolor="#64748B", linewidth=0.6, label="Completion Rate (%)")
+    b2 = ax1.bar(x, dyn5, width=w * 0.92, color="#0072B2", edgecolor="white", linewidth=0.6, label="Dyn-5 PCE@2 (%)")
+    b3 = ax1.bar(x + w, all6, width=w * 0.92, color="#009E73", edgecolor="white", linewidth=0.6, label="All-6 PCE@2 (%)")
+    for bars in (b1, b2, b3):
+        for b in bars:
+            h = b.get_height()
+            ax1.text(b.get_x() + b.get_width() / 2.0, h + 1.2, f"{h:.1f}", ha="center", va="bottom", fontsize=7.0, color="#1F2937")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([cond_labels[c] for c in conds], fontsize=8.0)
+    ax1.set_ylim(0, 112)
+    ax1.set_ylabel("Percentage (%)")
+    ax1.set_title("(a) Fixed-Downstream 2×2 Swap Summary (n=350)", fontweight="bold", pad=10)
+    ax1.grid(axis="y", linestyle="--", alpha=0.35)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+    ax1.legend(loc="upper right", frameon=True, framealpha=0.94, fontsize=7.8)
+
+    # Panel (b): Per-event profile separating Body (P2-P5) vs Club (P7)
+    evs = ("p2", "p3", "p4", "p5", "p7")
+    ev_x = np.arange(len(evs))
+    styles = {
+        "rtmw_body__rtmw_club": ("-o", 2.2),
+        "rtmw_body__golfpose_club": ("--s", 2.0),
+        "golfpose_body__rtmw_club": ("-^", 1.8),
+        "golfpose_body__golfpose_club": ("--D", 1.8),
+    }
+    for c, (fmt, lw) in styles.items():
+        vals = [ev_map[(c, e)] for e in evs]
+        ax2.plot(ev_x, vals, fmt, color=cond_colors[c], linewidth=lw, markersize=6, label=cond_labels[c].replace("\n", " "))
+
+    ax2.annotate(
+        "RTMW body drives P2–P5\n(+10.9 pp Dyn-5 w/ ST)",
+        xy=(2.0, ev_map[("rtmw_body__rtmw_club", "p4")]),
+        xytext=(2.15, 89.5),
+        fontsize=7.5,
+        color="#0072B2",
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#F0F9FF", edgecolor="#BAE6FD"),
+        arrowprops=dict(arrowstyle="->", color="#0072B2", lw=1.0),
+    )
+    ax2.annotate(
+        "GolfPose club drives P7\n(80.0% vs 68.0% w/ RTMW body)",
+        xy=(4.0, ev_map[("rtmw_body__golfpose_club", "p7")]),
+        xytext=(2.75, 42.0),
+        ha="center",
+        fontsize=7.5,
+        color="#0F766E",
+        fontweight="bold",
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="#ECFDF5", edgecolor="#A7F3D0"),
+        arrowprops=dict(arrowstyle="->", color="#0F766E", lw=1.0),
+    )
+
+    ax2.set_xticks(ev_x)
+    ax2.set_xticklabels(["P2", "P3", "P4", "P5", "P7"], fontsize=9.5)
+    ax2.set_ylim(35, 96)
+    ax2.set_ylabel("Per-Event Macro PCE@2 (%)")
+    ax2.set_title("(b) Causal Separation: Body (P2–P5) vs. Club (P7)", fontweight="bold", pad=10)
+    ax2.grid(True, linestyle="--", alpha=0.35)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+    ax2.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=7.2)
+
+    _save_fig(fig, out_dir, "F_causal_2x2_swap")
+    return out_dir / "F_causal_2x2_swap.png"
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build F2/F2b/F3/F4/F4b paper figures from frozen artifacts")
+    parser = argparse.ArgumentParser(description="Build F2/F2b/F3/F4/F4b/F_causal paper figures from frozen artifacts")
     parser.add_argument(
         "--golfdb-tables",
         type=Path,
@@ -896,6 +1179,11 @@ def main() -> int:
         default=ROOT / "runs" / "external_eval" / "golfswing_cuda_v1_tables",
     )
     parser.add_argument(
+        "--paper-v1-tables",
+        type=Path,
+        default=ROOT / "runs" / "paper_v1_cuda_v1_tables",
+    )
+    parser.add_argument(
         "--out-dir",
         type=Path,
         default=ROOT / "results" / "figures",
@@ -903,12 +1191,14 @@ def main() -> int:
     args = parser.parse_args()
 
     outputs = [
-        build_f2_stage_heatmap(args.golfdb_tables, args.out_dir),
+        build_f2_stage_heatmap(args.golfdb_tables, args.out_dir, args.paper_v1_tables),
         build_f2b_view_and_ablation(args.golfdb_tables, args.out_dir),
         build_f3_accuracy_latency(args.golfdb_tables, args.golfswing_tables, args.out_dir),
-        build_f4_qualitative_cases(args.golfdb_tables, args.golfswing_tables, args.out_dir),
+        build_f4_qualitative_cases(args.golfdb_tables, args.golfswing_tables, args.out_dir, args.paper_v1_tables),
         build_f4b_spatial_overlay(args.golfswing_tables, args.out_dir),
     ]
+    if (args.golfdb_tables / "T_causal_2x2_summary.csv").is_file():
+        outputs.append(build_f_causal_2x2_swap(args.golfdb_tables, args.out_dir))
     for p in outputs:
         print(f"Generated {p} (and .pdf)")
     return 0

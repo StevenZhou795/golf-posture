@@ -4,8 +4,8 @@
 适用项目：Golf_Posture  
 上位规划：[paper planning.md](paper%20planning.md)
 
-> [!NOTE] 进展同步（2026-12-06）
-> 正式外部基准汇总表已自动生成于 [paper_results_tables.md](paper_results_tables.md)，写作蓝图见 [paper_outline.md](paper_outline.md)。下表已同步标出各项交付物的当前完成状态；原文第 2–9 节规划细节保持不变。
+> [!NOTE] 进展同步（2026-12-14）
+> 正式外部基准汇总表（含 **T2-D 共同成功子集**）已自动生成于 [paper_results_tables.md](paper_results_tables.md)，写作蓝图与资产位置总索引见 [paper_outline.md](paper_outline.md)，全流程审计日志见 [Log_2026-12-04.md](Log_2026-12-04.md)。下表已同步标出各项交付物的当前完成状态；原文第 2–9 节规划细节保持不变。
 
 本指南服务于“提出并验证提高挥杆阶段关键事件定位精度的方法流”。主证据为事件定位主比较、逐阶段结果和核心模块消融；人体空间精度、三维、评分与速度按主张补充。文中数量和变体是实验规划，不是已完成结果；本次只更新说明，不新增实验、CLI 开关或实测数字。
 
@@ -15,19 +15,19 @@
 
 4–6 页 short paper 的正文不必塞下所有表图，但实验材料应完整准备，再按投稿篇幅合并。
 
-| 编号 | 交付物 | 回答的问题 | 正文建议 | 当前状态（2026-12-06） |
+| 编号 | 交付物 | 回答的问题 | 正文建议 | 当前状态（2026-12-14） |
 |---|---|---|---|---|
-| T1 | 数据组成与标注统计表 | 到底在多少独立数据上测试？ | 必须 | **部分完成**（GolfDB `official_1` 与 GolfSwing 已冻结；自建 P1–P10 待 P0-3） |
-| T2 | 所提方法与基线主结果 | 阶段定位精度是否提高，覆盖率如何？ | 必须 | **外部基准已完成**（GolfDB `official_1` 策略 B + 强基线 CI + P1 偏移拆解；自建全 10 事件待 P0-3） |
-| T3 | 分阶段结果表 | 优势集中在哪些 P 位置？ | 可与 F2 二选一 | **外部 6 事件已完成**（GolfDB P1/P2/P3/P4/P5/P7；P6/P8/P9/P10 待 P0-3） |
+| T1 | 数据组成与标注统计表 | 到底在多少独立数据上测试？ | 必须 | **部分完成**（GolfDB `official_1` 与 GolfSwing 已冻结；自建 23 段已去重运行，自然属性与 P1–P10 待 P0-3） |
+| T2 | 所提方法与基线主结果 | 阶段定位精度是否提高，覆盖率如何？ | 必须 | **外部基准已完成**（GolfDB `official_1` 策略 B + 描述性 CI + **T2-D 共同成功子集** + P1 帧对齐/18 例诊断；自建全 10 事件待 P0-3） |
+| T3 | 分阶段结果表 | 优势集中在哪些 P 位置？ | 可与 F2 二选一 | **外部 6 事件已完成**（含 `pair_rtmw_golfpose` 共同成功逐阶段拆解；P6/P8/P9/P10 待 P0-3） |
 | T4 | 自然困难条件与受控退化表 | 换条件后是否可靠？ | 正文精简，完整表补充材料 | **视角分层已完成**（GolfDB FO/DTL/Other + 失败归因；多人/遮挡待 P0-3；受控退化为 P2） |
-| T5 | 核心模块消融 | 哪个提出的机制带来了改善？ | 核心贡献涉及的模块必须 | **已完成**（RTMW `official_1` 337 完成挥杆 replay 消融 + P7 图像修正子集） |
-| T6 | P7 证据与评分资格表 | 模型是否会把近似帧说成真实触球？ | 可与案例图结合 | **待 P0-3**（GolfDB 无球可见性/帧间接触标签） |
+| T5 | 核心模块消融 | 哪个提出的机制带来了改善？ | 核心贡献涉及的模块必须 | **汇总已完成，逐例拆分待 `E:` 重跑**（RTMW `official_1` 337 段 replay + 82 例净增数据；`ablate.py` 已升级支持逐例拆分，待挂回 `E:` 补跑并扩至 P1–P10） |
+| T6 | P7 证据与评分资格表 | 模型是否会把近似帧说成真实触球？ | 可与案例图结合 | **脚本已修复，待 P0-3 盲标**（[evaluate_p1_p10_t6.py](../benchmarks/paper_v1/evaluate_p1_p10_t6.py) 已对齐覆盖率分母并严格分离失败与拒绝） |
 | T7 | 耗时与资源明细表 | 速度差来自哪里？ | 明细放补充材料 | **P2 可选**（已有 GolfSwing CPU vs CUDA 端到端对比，分阶段计时待测） |
 | F1 | 系统结构图 | 数据怎样流过系统？ | 必须 | **已完成**（[workflow_diagrams/index.html](workflow_diagrams/index.html)） |
 | F2 | 四方法 × P1–P10 热图 | 阶段差异是否一致？ | 推荐 | **外部 6 事件版已生成**（[F2_stage_heatmap.png](figures/F2_stage_heatmap.png) + [F2b](figures/F2b_view_and_ablation.png)；P0-3 后补全 P1–P10） |
 | F3 | 准确率—耗时散点图 | 定位方法的部署成本是多少？ | 辅助，不要求 Pareto 最优 | **部署对比版已生成**（[F3_accuracy_latency.png](figures/F3_accuracy_latency.png)，含 GolfDB 同集与 GolfSwing CPU→CUDA） |
-| F4 | 成功、失败与拒绝案例图 | 数字背后的可见证据是什么？ | 必须 | **外部基准版已生成**（[F4_qualitative_cases.png](figures/F4_qualitative_cases.png) + [F4b_spatial_overlay.png](figures/F4b_spatial_overlay.png)；P0-3 后可补本地高清案例） |
+| F4 | 成功、失败与拒绝案例图 | 数字背后的可见证据是什么？ | 必须 | **外部基准版 + P1 诊断图已生成**（[F4_qualitative_cases.png](figures/F4_qualitative_cases.png) + [F4b_spatial_overlay.png](figures/F4b_spatial_overlay.png) + `runs/.../p1_audit/` 18 例诊断/盲审图；P0-3 后补本地高清案例） |
 | F5 | 退化强度—性能曲线 | 性能怎样随退化改变？ | 推荐，篇幅不足放补充材料 | **P2 可选** |
 
 优先顺序：T1/F1 → 同版本 pilot 与消融配置验收 → T2/T3/F2 + T5 → F4/自然条件分析 → 按主张补 T6、空间子表、T7/F3 和 F5。缺少核心消融时收窄为系统组合效果，不能先以速度或视觉案例替代机制证据。
