@@ -239,17 +239,55 @@ def build_markdown(
         "> [!IMPORTANT] 实验口径声明",
         "> 1. **GolfDB 策略 B 范围**：外部事件基准锁定为 **GolfDB `official_1`（n=350 段挥杆，144 个独立 `source_group`，zero-shot 无调参）**，暂不扩展 `official_2..4`。",
         "> 2. **统一硬件配置**：PyTorch 工作流（`rtmw`、`golfpose`、`yolo`）均运行于本地 **RTX 4080 `cuda_fp32`**；`blazepose`（MediaPipe）运行于 **`cpu_xnnpack`**。所有失败运行均保留在 PCE 分母中（缺失计错）。",
-        "> 3. **空间坐标口径**：GolfSwing 空间精度基于各流程清理/跟踪后导出坐标 **`exported_tracked_2d`** 评估；自建全分辨率 **P1–P10 / T6** 待 P0-3 完成后回填。",
+        "> 3. **空间坐标口径**：GolfSwing 空间精度基于各流程清理/跟踪后导出坐标 **`exported_tracked_2d`** 评估；全分辨率 **`FullRes-Golf23`（本地目录 `paper_v1`）** 的 **P1–P10 / T6** 已基于 `annotator_A` 独立盲标暂冻真值回填（`development_retrospective`，`annotator_B` 双盲仲裁待补）。",
         "",
         "---",
         "",
-        "## T1 数据集与评估规模总览",
+        "## T1 数据集、核心指标协议与实验总览（同步 `paper_outline.md` §4.1–4.3）",
         "",
-        "| 数据集 / 资产 | 样本规模 | 独立分组 / 受试者 | 视角分布 | 覆盖事件 / 空间真值 | 当前状态 |",
-        "|---|---|---|---|---|---|",
-        "| **GolfDB `official_1`** | 350 段（98,956 帧） | 144 `source_group` / 95 球手 | DTL 149 / FO 114 / Other 87 | 6 事件（P1/P2/P3/P4/P5/P7） | **已完成（策略 B 冻结）** |",
-        "| **GolfSwing S5/S6** | 5 序列（3,956 帧；完整挥杆 3 序列 + 截断 2 序列） | 2 名测试受试者（S5, S6） | 固定正面单视角 | 12 共同身体关节 + 杆身/颈部投影（47,472 关节样本/工作流） | **已完成（CUDA FP32 冻结）** |",
-        "| **本地全分辨率视频池 (`paper_v1`)** | 23 唯一视频（21 完整挥杆 + 2 非典型负样本；`development_retrospective`） | 23 独立 `source_group` | DTL 16 / Oblique 5 / 无效 2 | 完整 **P1–P10** + **P7 可观测性（T6）** | **单人盲标暂冻（`annotator_B` 待补）** |",
+        "### T1-Desc 三套评估语料来源与描述性统计",
+        "",
+        "| 语料 | 来源与划分溯源 | 样本 / 组 / 球手 | 分辨率与帧率 / 容差 | 总帧数（单段中位 / 范围） | 视角与异常分布 | 评测 GT 范围 |",
+        "|---|---|---|---|---|---|---|",
+        "| **GolfDB `official_1`** | McNally et al. (2019) 官方折 1（zero-shot，策略 B） | 350 段 / 144 组 / 95 球手 | 160×160；官方容差中位 2.0 f（1–8 f） | 98,956 f（290.5 f；92–586 f） | DTL 149 / FO 114 / Other 87 | 6 事件 GT（2,100 事件） |",
+        "| **GolfSwing S5/S6** | Lee et al. (ICPR 2024) Vicon + 相机 `2120309`（标准测试 S5/S6） | 5 序列（3 完整 + 2 截断）/ 2 受试者 | 1280×720 同步 RGB | 3,956 f（931 f；261–1,161 f） | 固定正面单视角 | 12 身体关节 + 杆身/颈部 2D 投影 GT（47,472 样本/流） |",
+        "| **`FullRes-Golf23`（`paper_v1`）** | 下载全分辨率实拍回顾池（SHA-256 去重，`development_retrospective`） | 23 唯一（21 完整 + 2 负样本 `003/009`）/ 23 组 | 244×480 至 720×1280；标称帧率中位 29.95 fps（24.31–30.18） | 6,944 f（156 f；46–1,220 f） | DTL 16 / Oblique 5 / 待复核 2；11/23 时间戳异常（8 负 PTS、10 VFR、重叠 7） | `annotator_A` 暂冻 P1–P10（210 事件）+ T6 `p7_gt.csv`（15 captured / 6 between_frames / 2 absent） |",
+        "",
+        "### T1-M 核心评估指标与协议定义总表（Metric & Protocol Glossary）",
+        "",
+        "| 指标名称（方向） | 符号 / 单位 | 数学定义与统一分母规则 | 适用语料与范围 |",
+        "|---|---|---|---|",
+        "| **事件定位准确率 PCE@$k$ / Official PCE** ($\\uparrow$) | `%` | 预测帧落在 GT 允许区间或 $\\pm k$ 帧（$k \\in \\{1,2\\}$）内的事件占比；**任何运行失败或缺失预测均保留在分母中计错** | GolfDB（All-6 主口径、Dyn-5 补充）；`FullRes-Golf23`（All-10 主口径、Dyn-9 补充） |",
+        "| **程序完成率（Completion Rate）** ($\\uparrow$) | `%` | 成功输出完整有效事件索引序列的挥杆占比（如 `rtmw` 337/350 = 96.29%） | GolfDB（n=350）；`FullRes-Golf23`（n=23） |",
+        "| **有序全中率（$K$-Event Valid Seq@2）** ($\\uparrow$) | `%` | 单段挥杆中全部 $K$ 个目标事件同时满足误差 $\\le 2$ 帧且严格递增（$t_1 < \\dots < t_K$）的视频占比 | GolfDB（6-Event / 5-Event）；`FullRes-Golf23` |",
+        "| **帧误差中位数 / P90（Median / P90 Error）** ($\\downarrow$) | `frames` | 有效预测事件绝对帧误差 $\\|t_{\\text{pred}} - t_{\\text{GT}}\\|$ 的 50% 与 90% 分位数 | GolfDB；`FullRes-Golf23` |",
+        "| **2D 空间关键点精度 `PCK$_{0.10}$` / NME / Median** | `%` ($\\uparrow$) / `px` ($\\downarrow$) | `PCK$_{0.10}$`：预测坐标距 Vicon 投影 GT 不超过躯干尺度（肩中点到髋中点）$0.10\\times$ 的比例；同步报告 NME 与像素中位误差 | GolfSwing S5/S6（`exported_tracked_2d`，非因果辅助） |",
+        "| **T6 确认精度 / 误确认率** | `%` ($\\uparrow$ / $\\downarrow$) | `Confirmation Precision` = GT 支持数 / 模型输出 `confirmed` 总数；`Unsupported Confirmation Rate` = $1 - \\text{Precision}$ | `FullRes-Golf23`（`p7_gt.csv`，n=23） |",
+        "| **T6 跨帧区间覆盖率 / 宽度** | `%` ($\\uparrow$) / `ms` | `between_frames` 样本上，模型预测区间与人工区间 $[a, b]$ 重叠或精准覆盖的比例，及区间中位宽度（ms） | `FullRes-Golf23`（`between_frames` n=6） |",
+        "| **显式拒绝 vs 运行失败** | `%` / count | 严格区分算法主动输出结构化拒识码（`explicit_rejection`）与异常崩溃/缺失产物（`runtime_failure`） | `FullRes-Golf23` 负样本 `003/009`；GolfDB T4-B |",
+        "| **未校正整群 Bootstrap 95% CI** | `pp` | 按独立 `source_group` 整群重采样 2,000 次（seed `20261127`）的配对差值 95% 百分位区间（未做多重比较校正，仅作描述性参考） | 全篇所有配对差值 $\\Delta$ |",
+        "",
+        "### T1-Matrix 实验总览矩阵（Experimental Matrix: E1a–E6b）",
+        "",
+        "| 实验编号 | 对应 RQ | 核心目的 | 实际意义简述（Brief Description） | 比较框架 / 控制变量 | 支撑表图 | 就绪状态 |",
+        "|---|---|---|---|---|---|---|",
+        "| **E1a** | RQ1 | 建立外部零样本基准坐标与完成度–精度权衡 | 在未调参外部公开视频上摸底四套流程“跑不跑得通、平均准不准、短板在哪”，建立统一对比基准 | 4 冻结完整工作流 × 350 段（144 组 Bootstrap CI，失败计错） | T2-A / T2-B / F3(a) | **已冻结** |",
+        "| **E1b** | RQ1 | 拆解“完成率差距”与“共同成功视频上的纯定位差距” | 剥离“少崩溃带来的分母红利”，看清领先分数里有多少来自系统更稳、多少来自在相同视频上帧位更准 | 全样本（n=350）vs 嵌套共同成功交集（n=301 / 297 / 60） | T2-D | **已冻结** |",
+        "| **E1c** | RQ1 | 建立域内有监督天花板，量化零样本结构化流程的精度–功能权衡 | 把零样本可解释骨架流与域内有监督黑盒分类器放同一把尺子上比，明确“少训练数据的差距”与“结构化输出优势” | 域内有监督 `SwingNet`（无骨架/T6）vs 零样本 `rtmw`（同 6 事件） | T-SwingNet | **已冻结** |",
+        "| **E5a** | **RQ4 ★** | 因果隔离 2D 人体骨架与 2D 球杆各自对完成率及 P2–P7 的贡献 | 像做对照实验一样锁定下游，交叉替换人体与球杆，直接回答“究竟是人体决定成败还是球杆决定 P7” | 固定下游管道，2×2 交叉替换保存的 2D Body × 2D Club | T-Causal / F_causal | **已冻结** |",
+        "| **E5b** | **RQ4 ★** | 提供像素级关节/球杆非因果辅助诊断并验证 CUDA 数值等价性 | 用动捕投影真值透视各流程上肢/下肢/球杆的空间误差来源，并确认 GPU 加速不会牺牲精度 | GolfSwing S5/S6（`exported_tracked_2d`）+ 同视频 CPU vs CUDA | Spatial-A/B / F3(b) / F4b | **已冻结** |",
+        "| **E2a** | **RQ3 ★** | 诊断 P1 普遍低命中原因，排除错帧并拆分语义差与算法晚触发 | 排查 P1 集体低分到底是解码错帧、数据集标早了还是算法触发慢了，给出客观占比而不是拍脑袋甩锅 | 350/350 帧对齐核验 + 18 例三锚点（GT vs 盲审人眼 vs 预测） | `p1_audit/` / F4 | **已冻结** |",
+        "| **E2b** | RQ1/3 | 在剥离静态站姿歧义后评估动态挥杆主体的定位与全中率（补充口径） | 剔除静态站姿边界歧义后，单独检验系统在真正挥杆运动阶段（P2–P5, P7）的动态定位能力 | 同 E1a 350 段，剔除 P1 看 Dyn-5（P2/P3/P4/P5/P7） | T2-C / F2(a) | **已冻结** |",
+        "| **E3** | **RQ3 ★** | 定位各阶段、自然视角与低清分辨率下的增益与失效边界 | 拆开看正面/侧面视角和 160×160 低清下具体在哪个环节、因什么原因掉链子，指导落地选型 | 按事件 / 3 视角分层（描述性 CI）+ 日志实证失败码分类 | T3 / T4-A / T4-B / F2b(a) | **已冻结** |",
+        "| **E4** | RQ2 | 隔离各下游模块净效应与 P7 图像修正的改善/恶化比例 | 固定同一份上游观测挨个开关下游模块，诚实检验哪些工程设计真有效、哪些只是微弱增益或精简等价 | 同观测受控回放（`full_replay == full`），单开关 6/10 事件对照 | T5-A/B/C / FullRes T5 | **已冻结** |",
+        "| **E6a** | RQ3/1 | 补齐 P6/P8/P9/P10 全 10 事件评测并披露回顾性开发暴露差异 | 在全分辨率实拍视频上补全 GolfDB 缺失的收杆后半程评测，并诚实披露“看过与未看过样本”的暴露偏差 | 23 段全分辨率 4 工作流配对 + `dev_reviewed` vs `unreviewed` | FullRes T2/T3/Exposure / F2(b) | **单人盲标暂冻** |",
+        "| **E6b** | **RQ3 ★** | 检验 T6 触球证据确认精度与跨帧/缺失样本的拒绝边界 | 验证系统能否在球被两帧夹住或无挥杆时主动克制输出，不把近似帧当成可评分的实拍触球 | 独立人工 `p7_gt.csv` + `decision_outcome` 门控对齐评测 | FullRes T6 / F4(6–7) | **单人盲标暂冻** |",
+        "",
+        "#### 图 F1 · RTMW-X 与 SwingTrace 证据融合 10 事件系统架构图",
+        "",
+        "![F1 系统架构图](figures/F1_rtmw_workflow.png)",
+        "",
+        "> **图注（F1）**：RTMW-X 2D 人体关键点（133→17）与 SwingTrace YOLO11m 球杆框代理点拼接为可插拔 `19×3` 接口（E5a 干预边界），结合局部球图像 P7 线索（E4 开关）输入 MixSTE2（17+2）3D 提升、单调有序 P1–P10 选帧与 T6 触球资格门控（E6b）。",
         "",
         "---",
         "",
@@ -306,6 +344,12 @@ def build_markdown(
 
     lines += [
         "",
+        "#### 图 F3 · 准确率与冷启动端到端耗时权衡（GolfDB `official_1` 与 GolfSwing CPU→CUDA）",
+        "",
+        "![F3 准确率与端到端耗时对照](figures/F3_accuracy_latency.png)",
+        "",
+        "> **图注（F3）**：(a) GolfDB `official_1`（n=350）上准确率与冷启动端到端耗时对照，其中 YOLO26n 较低耗时反映的是 18.0% 完成率的早退失败；(b) GolfSwing S5/S6 上 CPU→CUDA FP32 加速达 12.5×–14.2×，且 `body12` PCK$_{0.10}$ 漂移小于 0.18 pp。",
+        "",
         "---",
         "",
         "## T2-C 5 动态事件补充分析（`P2/P3/P4/P5/P7`，n=1,750）与 P1 系统性偏移诊断",
@@ -360,7 +404,7 @@ def build_markdown(
         pos_dec = p1_blind_summary["positive_offset_decomposition"]
         lines += [
             "",
-            "### P1 18 例分层盲审解盲双成分拆解（§5.2）",
+            "### P1 18 例分层盲审解盲双成分拆解（§5.3）",
             "",
             f"数据来源：{rel_link(p1_blind_rec_path)} · {rel_link(p1_blind_sum_path)}",
             "",
@@ -402,6 +446,12 @@ def build_markdown(
 
     if t2_common and t2_common_ci:
         lines += [
+            "",
+            "#### 图 F4 · GolfDB `official_1` 定性案例（成功、P7 修正、低清失败与 P1 双成分偏移）",
+            "",
+            "![F4 GolfDB 定性案例图](figures/F4_qualitative_golfdb.png)",
+            "",
+            "> **图注（F4）**：按确定性规则抽取的 4 例典型案例：Case 1 清晰成功（`golfdb_644`）、Case 2 图像级 P7 修正净胜（`golfdb_823`，-4f→0f）、Case 3 160×160 低清下 YOLO `skeleton_lost` 对比（`golfdb_1146`）、Case 4 P1 双成分系统性偏移（`golfdb_1338`，中位 +14f）。",
             "",
             "---",
             "",
@@ -474,6 +524,12 @@ def build_markdown(
             )
 
     lines += [
+        "",
+        "#### 图 F2 · 分阶段事件定位准确率热图（GolfDB 6 事件 & `FullRes-Golf23` 全 10 事件）",
+        "",
+        "![F2 分阶段事件定位热图](figures/F2_stage_heatmap.png)",
+        "",
+        "> **图注（F2）**：四工作流在 (a) GolfDB `official_1`（n=350，6 事件，P6/P8–P10 记为 NA）与 (b) `FullRes-Golf23`（n=21 完整挥杆，暂冻单人盲标 GT，覆盖完整 P1–P10）上的分阶段 Macro PCE@2 热图。",
         "",
         "---",
         "",
@@ -571,7 +627,7 @@ def build_markdown(
             "",
             "### T5-C 图像级 P7 修正逐例改善 / 恶化 / 不变拆解",
             "",
-            f"数据来源：{rel_link(t5_p7_brk_path)}",
+            f"数据来源：{rel_link(t5_p7_brk_path)}（注：`triggered_subset` n=82 含 60 例实际改帧与 22 例帧号未变）",
             "",
             "| 统计范围 | 样本数 | 改帧 / 未改帧 | 改善例数 | 恶化例数 | 同误差改帧 | PCE@1 净增 (得/失) | PCE@2 净增 (得/失) | 均值 / 中位误差变化 |",
             "|---|---:|---|---:|---:|---:|---|---|---|",
@@ -589,6 +645,12 @@ def build_markdown(
 
     if causal_sum and causal_ci:
         lines += [
+            "",
+            "#### 图 F2b · 视角分层（T4-A）、同观测受控消融（T5-A）与 P7 触发子集（T5-B）",
+            "",
+            "![F2b 视角分层、受控消融与 P7 触发子集对比](figures/F2b_view_and_ablation.png)",
+            "",
+            "> **图注（F2b）**：(a) GolfDB 三视角下 Dyn-5 PCE@2（未校正描述性 95% CI 均大于 0）；(b) 固定上游观测的受控模块消融（n=337）；(c) 条件触发图像级 P7 修正子集（n=82），P7 PCE@1 由 51.22% 升至 79.27%，PCE@2 由 68.29% 升至 86.59%（全集 P7 +4.29 pp）。",
             "",
             "---",
             "",
@@ -627,6 +689,12 @@ def build_markdown(
 
     if sw_sum and sw_ci:
         lines += [
+            "",
+            "#### 图 F_causal · 固定下游 2×2（Body × Club）因果因子替换效应",
+            "",
+            "![F_causal 2×2 因果因子替换](figures/F_causal_2x2_swap.png)",
+            "",
+            "> **图注（F_causal）**：(a) 换入 RTMW 2D 人体骨架使完成率从 87.14% 升至 96.57%、Dyn-5 PCE@2 提升 +10.86 pp，而换入 YOLO 人体崩塌至 13.14%；(b) 分阶段曲线揭示 RTMW 人体主导 P2–P5 增益，而 GolfPose 球杆因果主导 P7（80.00% vs 68.00%，+12.00 pp）。",
             "",
             "---",
             "",
@@ -715,16 +783,22 @@ def build_markdown(
 
         lines += [
             "",
+            "#### 图 F4b · GolfSwing S5_Swing P7 帧（f888）同帧 2D 空间关键点叠加诊断",
+            "",
+            "![F4b GolfSwing 同帧 2D 空间叠加诊断](figures/F4b_spatial_overlay.png)",
+            "",
+            "> **图注（F4b）**：基于 `exported_tracked_2d` 的同帧空间叠加对比：零样本 RTMW 上肢 `elbow_wrist` 误差 3.3 px（接近 GolfPose 3.0 px），而暗幕布下 SwingTrace 球杆在 f888 未检出，`hip_foot` 偏差（27.3 px）混合了定位误差与潜在标记点定义差异。",
+            "",
             "---",
             "",
-            "## Paper-V1 本地全分辨率 P1–P10 与 T6 评测（`paper_v1_cuda_v1`，n=23 / 21 完整挥杆）",
+            "## `FullRes-Golf23`（本地目录 `paper_v1`）全分辨率 P1–P10 与 T6 评测（n=23 / 21 完整挥杆）",
             "",
             f"数据来源：{rel_link(pv1_t2_path)} · {rel_link(pv1_dir / 'T3_p1_p10_per_stage.csv')} · {rel_link(pv1_dir / 'T6_impact_eligibility.csv')}",
             "",
             "> [!NOTE] 口径说明（单人盲标暂冻）",
             "> 本节基于 `annotator_A` 独立盲标暂冻真值（`adjudicate.py --allow-single-annotator`；`annotator_B` 双盲仲裁待后续补齐）与 `development_retrospective` 回顾性视频池（`dev_reviewed=9`, `unreviewed=14`）。`003` 与 `009` 为非典型无效片段（GT 全事件 `absent`，不计入 PCE 分母，保留在 T6 `unobservable/absent` 拒绝率测试）。",
             "",
-            "### Paper-V1 T2 全 10 事件主对比（`P1–P10`，n=21 完整挥杆 / 210 事件）",
+            "### `FullRes-Golf23` T2 全 10 事件主对比（`P1–P10`，n=21 完整挥杆 / 210 事件）",
             "",
             "| Workflow | 程序完成率 (23) | All-10 PCE@1 ↑ | All-10 PCE@2 ↑ | Dyn-9 PCE@2 ↑ | Median / P90 Error ↓ | 10-Event Valid Seq@2 ↑ | $\\Delta$All-10 PCE@2 vs `rtmw` (95% CI) |",
             "|---|---:|---:|---:|---:|---|---:|---|",
@@ -748,9 +822,9 @@ def build_markdown(
 
         lines += [
             "",
-            "### Paper-V1 T3 完整 P1–P10 逐阶段定位精度（PCE@2 / 中位误差，n=21）",
+            "### `FullRes-Golf23` T3 完整 P1–P10 逐阶段定位精度（PCE@2 / 中位误差，n=21）",
             "",
-            "| 阶段 | `rtmw` PCE@2 | `golfpose` PCE@2 | `blazepose` PCE@2 | `yolo` PCE@2 |",
+            "| 阶段 | `rtmw` PCE@2 (Med.) | `golfpose` PCE@2 (Med.) | `blazepose` PCE@2 (Med.) | `yolo` PCE@2 (Med.) |",
             "|---|---:|---:|---:|---:|",
         ]
         pv1_t3_map = {(r["workflow_id"], r["event"]): r for r in pv1_t3}
@@ -768,7 +842,9 @@ def build_markdown(
 
         lines += [
             "",
-            "### Paper-V1 T6 触球证据确认与评分资格门控（n=23：15 `captured` / 6 `between_frames` / 2 `absent`）",
+            "### `FullRes-Golf23` T6 触球证据确认与评分资格门控（n=23：15 `captured` / 6 `between_frames` / 2 `absent`）",
+            "",
+            "> 注：`blazepose` 无触球门控能力，固定记 `NA (unsupported)`；`yolo` 因 `0/0` 确认，精确率与误确认率记 `NA`（0 分母）。`003/009` 上三流程均发生 `runtime_failure`。",
             "",
             "| Workflow | Supported/Confirmed | Confirm Precision ↑ | Confirm Recall ↑ | Unsupported Confirm ↓ | Interval Coverage (6 bf) ↑ | Absent/Unobs 显式拒绝 ↑ | 运行失败 (`003/009`) |",
             "|---|---|---|---|---:|---:|---:|---:|",
@@ -792,7 +868,7 @@ def build_markdown(
         if pv1_t5:
             lines += [
                 "",
-                "### Paper-V1 T5 全 10 事件（含 P6/P8/P9/P10）RTMW 回放消融（n=21）",
+                "### `FullRes-Golf23` T5 全 10 事件（含 P6/P8/P9/P10）RTMW 回放消融（n=21）",
                 "",
                 f"数据来源：{rel_link(pv1_t5_path)}",
                 "",
@@ -822,6 +898,38 @@ def build_markdown(
                     f"| `{r['development_exposure']}` | `{r['workflow_id']}` | {r['n_swings']} | "
                     f"{_pct(r['all10_pce2'])} | {_pct(r['dyn9_pce2'])} | {_pct(r['coverage'])} | {_num(r['median_error'])} f |"
                 )
+
+        lines += [
+            "",
+            "#### 图 F4_fullres · 全分辨率定性案例与 T6 门控（截断拒识、实拍确认与跨帧区间覆盖）",
+            "",
+            "![F4_fullres 全分辨率定性案例与 T6 门控](figures/F4_qualitative_fullres.png)",
+            "",
+            "> **图注（F4_fullres）**：Case 5 GolfSwing 截断片段拒识（`S6_Swing_01`）；Case 6 全分辨率 P6–P9 与 T6 实拍触球确认（`local_1785648828688618000_swing`）；Case 7 全分辨率 T6 跨帧区间精确覆盖 `[35, 36]`（`local_w06`，33.3 ms）。",
+        ]
+
+    lines += [
+        "",
+        "---",
+        "",
+        "## Appendix A · 四条冻结工作流架构对比图（300 DPI）",
+        "",
+        "### A.1 RTMW-X + SwingTrace 证据融合工作流（`rtmw`）",
+        "",
+        "![RTMW 工作流架构图](figures/workflows/workflow_rtmw.png)",
+        "",
+        "### A.2 GolfPose 域内微调工作流（`golfpose`）",
+        "",
+        "![GolfPose 工作流架构图](figures/workflows/workflow_golfpose.png)",
+        "",
+        "### A.3 BlazePose GHUM 轻量工作流（`blazepose`）",
+        "",
+        "![BlazePose 工作流架构图](figures/workflows/workflow_blazepose.png)",
+        "",
+        "### A.4 YOLO26n-pose 通用姿态工作流（`yolo`）",
+        "",
+        "![YOLO26n 工作流架构图](figures/workflows/workflow_yolo.png)",
+    ]
 
     out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

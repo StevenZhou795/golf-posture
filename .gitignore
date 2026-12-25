@@ -12,6 +12,9 @@ venv/
 /runs/
 outputs/
 
+# Generated reports, figures, manuscripts, and slides.
+/results/
+
 # Model weights and checkpoints (often over GitHub's 100 MB limit).
 *.pt
 *.pth
